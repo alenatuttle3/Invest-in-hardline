@@ -11,7 +11,6 @@ import VideoPlayer from '@/components/investors/story/VideoPlayer'
 import HowItWorks from '@/components/investors/story/HowItWorks'
 import TeamPhoto from '@/components/investors/story/TeamPhoto'
 import DecisionData from '@/components/investors/story/DecisionData'
-import Traction from '@/components/investors/story/Traction'
 import MoatTeaser from '@/components/investors/story/MoatTeaser'
 
 // Set by the /investors/book route before it redirects here, so the booking
@@ -214,13 +213,6 @@ export default function Story() {
       <div className="mx-auto w-full max-w-[720px] px-6 pt-20 md:pt-28">
         <ScrollAnimator>
           <MoatTeaser />
-        </ScrollAnimator>
-      </div>
-
-      {/* 5 · Traction — wider than the reading column */}
-      <div className="mx-auto w-full max-w-[1040px] px-6 pt-20 md:pt-28">
-        <ScrollAnimator>
-          <Traction />
         </ScrollAnimator>
       </div>
 

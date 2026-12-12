@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from 'react'
 
 /* Our moat is project memory. One named concept throughout: "project memory".
    Scroll-driven flywheel: four nodes on a circle whose arcs draw in sequence.
-   On desktop the wheel pins centered in the viewport while the scroll drives
-   the draw, then releases and scrolls off once the loop closes. When the loop
+   On desktop the heading, copy and wheel pin together in one viewport while
+   the scroll drives the draw, then release and scroll off once the loop
+   closes. The four cards sit tight around the circle with their inner
+   corners inside it, and the circle is centered on the four of them. When the loop
    completes, particles circulate continuously — the wheel feeds itself.
    prefers-reduced-motion renders the completed loop with no particles. */
 
@@ -36,21 +38,24 @@ const STEPS = [
   },
 ]
 
-const PROOF = [
-  { value: '324,774', label: 'minutes of job-site conversation captured' },
-  { value: '18.6K+', label: 'conversations captured this year' },
-  { value: '51', label: 'captures per active user per month' },
-]
-
-const CLOSING = 'Every conversation adds to project memory, and makes Hardline harder to replace.'
-
 // Card slots clockwise from top-left, matching the node order on the circle.
+// Extra padding on the side facing the circle keeps the node clear of the text.
 const CORNERS = [
-  'md:top-0 md:left-0',
-  'md:top-0 md:right-0',
-  'md:bottom-0 md:right-0',
-  'md:bottom-0 md:left-0',
+  'md:top-0 md:left-0 md:pl-6 md:pr-[52px]',
+  'md:top-0 md:right-0 md:pl-[52px] md:pr-6',
+  'md:bottom-0 md:right-0 md:pl-[52px] md:pr-6',
+  'md:bottom-0 md:left-0 md:pl-6 md:pr-[52px]',
 ]
+
+// Desktop stage: four equal cards in the corners of a fixed box, the circle
+// centered on the box. Each card's inner corner lands inside the circle and
+// its node sits just inside that corner. The stage scales down as a unit on
+// short viewports so the whole section always fits on one screen.
+const STAGE_W = 800
+const STAGE_H = 660
+const CARD_W = 320
+const CARD_H = 250
+const RING_INSET = 36 // how far the ring reaches past each card's inner corner
 
 const C = 220
 const R = 150
@@ -71,20 +76,26 @@ const FULL_CIRCLE = `M ${C + R} ${C} A ${R} ${R} 0 1 1 ${C - R} ${C} A ${R} ${R}
 
 export default function MoatTeaser() {
   const ref = useRef<HTMLDivElement>(null)
+  const headRef = useRef<HTMLDivElement>(null)
   const [p, setP] = useState(0)
+  const [scale, setScale] = useState(1)
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setP(1)
-      return
-    }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) setP(1)
     const onScroll = () => {
-      const rect = el.getBoundingClientRect()
       const vh = window.innerHeight
+      // Fit the stage under the heading within one viewport.
+      const headH = headRef.current?.offsetHeight ?? 0
+      const fitH = (vh - headH - 72) / STAGE_H
+      const fitW = (window.innerWidth - 48) / STAGE_W
+      setScale(Math.min(1, fitW, Math.max(0.6, fitH)))
+      if (reduced) return
+      const rect = el.getBoundingClientRect()
       if (rect.height > vh * 1.5) {
-        // Pinned (desktop): nothing happens until the wheel is stuck centered,
+        // Pinned (desktop): nothing happens until the section is stuck,
         // then scroll drives the draw, then it unpins and scrolls off.
         setP(clamp(-rect.top / (rect.height - vh)))
       } else {
@@ -110,113 +121,111 @@ export default function MoatTeaser() {
   const nodeOn = (i: number) => (i === 0 ? p > 0.02 : seg(i - 1) > 0.96)
   const done = seg(3) > 0.99
 
+  // SVG is sized so each node sits just inside its card's inner corner.
+  const cornerOffset = Math.hypot(STAGE_W / 2 - CARD_W, STAGE_H / 2 - CARD_H)
+  const ringR = cornerOffset + RING_INSET // on-screen radius in px
+  const svgPx = (ringR / R) * 440
+
   return (
-    <section>
-      <h2 className="hl-h2">{HEADING}</h2>
-      <p className="mt-5 max-w-2xl text-[19px] leading-relaxed text-[color:var(--hl-text)]">{SUB}</p>
+    <section ref={ref} className="relative md:h-[220vh]">
+      <div className="md:sticky md:top-0 md:flex md:h-screen md:flex-col md:justify-center">
+        <div ref={headRef}>
+          <h2 className="hl-h2">{HEADING}</h2>
+          <p className="mt-5 max-w-2xl text-[19px] leading-relaxed text-[color:var(--hl-text)]">{SUB}</p>
+        </div>
 
-      <div ref={ref} className="relative mt-8 md:h-[220vh]">
-        <div className="md:sticky md:top-0 md:flex md:h-screen md:items-center">
-          <div className="relative w-full md:h-[740px]">
-            <svg
-              viewBox="0 0 440 440"
-              aria-hidden="true"
-              className="mx-auto block w-[300px] max-w-full md:absolute md:left-1/2 md:top-1/2 md:w-[400px] md:-translate-x-1/2 md:-translate-y-1/2"
+        <div className="mt-8 md:mt-10" style={{ ['--s' as string]: scale }}>
+          <div
+            className="relative md:left-1/2 md:-translate-x-1/2 md:h-[calc(var(--stage-h)*var(--s))] md:w-[calc(var(--stage-w)*var(--s))]"
+            style={{ ['--stage-w' as string]: `${STAGE_W}px`, ['--stage-h' as string]: `${STAGE_H}px` }}
+          >
+            <div
+              className="relative flex flex-col md:absolute md:block md:left-0 md:top-0 md:h-[var(--stage-h)] md:w-[var(--stage-w)] md:origin-top-left md:[transform:scale(var(--s))]"
             >
-              {/* faint full track */}
-              <circle cx={C} cy={C} r={R} fill="none" stroke="rgba(31,63,51,0.16)" strokeWidth="1" />
+              {/* step cards — tight around the circle on desktop, stacked on
+                  mobile. As a card fades in its hairline turns mint:
+                  documented. Card 04, the destination, is the only dashed one. */}
+              <div className="mt-6 grid gap-4 md:mt-0 md:block">
+                {STEPS.map((s, i) => {
+                  const on = nodeOn(i)
+                  return (
+                    <div
+                      key={s.n}
+                      className={`card md:absolute md:h-[var(--ch)] md:w-[var(--cw)] md:py-6 ${CORNERS[i]} ${i === 3 ? '!border-dashed' : ''}`}
+                      style={{
+                        ['--cw' as string]: `${CARD_W}px`,
+                        ['--ch' as string]: `${CARD_H}px`,
+                        opacity: on ? 1 : 0.4,
+                        backgroundColor: on ? '#ffffff' : undefined,
+                        borderColor: on ? 'var(--hl-mint)' : undefined,
+                        transition: 'opacity .4s ease, background-color .4s ease, border-color .4s ease',
+                      }}
+                    >
+                      <p className="hl-mono text-xs font-medium text-hardline-300">{s.n}</p>
+                      <p className="mt-1.5 text-base font-semibold text-deep-field">{s.title}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-[color:var(--hl-text)]">{s.body}</p>
+                    </div>
+                  )
+                })}
+              </div>
 
-              {/* arcs draw clockwise as you scroll */}
-              {NODE_DEG.map((d, i) => (
-                <path
-                  key={d}
-                  d={arcPath(d + GAP, d + 90 - GAP)}
-                  fill="none"
-                  stroke="#59af8c"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  pathLength={1}
-                  strokeDasharray="1"
-                  strokeDashoffset={1 - seg(i)}
-                />
-              ))}
+              <svg
+                viewBox="0 0 440 440"
+                aria-hidden="true"
+                className="pointer-events-none mx-auto order-first block w-[300px] max-w-full md:absolute md:left-1/2 md:top-1/2 md:w-[var(--svg)] md:max-w-none md:-translate-x-1/2 md:-translate-y-1/2"
+                style={{ ['--svg' as string]: `${svgPx}px` }}
+              >
+                {/* faint full track */}
+                <circle cx={C} cy={C} r={R} fill="none" stroke="rgba(31,63,51,0.16)" strokeWidth="1" />
 
-              {/* nodes light up as the loop reaches them */}
-              {NODE_DEG.map((d, i) => {
-                const { x, y } = pt(d)
-                return (
-                  <g key={d} opacity={nodeOn(i) ? 1 : 0.25} style={{ transition: 'opacity .4s ease' }}>
-                    <circle cx={x} cy={y} r={16} fill="rgba(89,175,140,0.15)" />
-                    <circle cx={x} cy={y} r={7} fill="#59af8c" />
-                    <circle cx={x} cy={y} r={11} fill="none" stroke="#1f3f33" strokeOpacity="0.35" strokeWidth="1" />
-                  </g>
-                )
-              })}
-
-              {/* center label: two words, nothing else */}
-              <text x={C} y={C - 4} textAnchor="middle" fontSize="17" fontWeight="600" fill="#0b1f17" letterSpacing="2">
-                PROJECT
-              </text>
-              <text x={C} y={C + 20} textAnchor="middle" fontSize="17" fontWeight="600" fill="#0b1f17" letterSpacing="2">
-                MEMORY
-              </text>
-
-              {/* once the loop closes, it feeds itself */}
-              <g className="motion-reduce:hidden" style={{ opacity: done ? 1 : 0, transition: 'opacity .6s ease' }}>
-                {[0, 1, 2].map(k => (
-                  <circle key={k} r="3.5" fill="#59af8c">
-                    <animateMotion dur="9s" repeatCount="indefinite" begin={`${k * 3}s`} path={FULL_CIRCLE} />
-                  </circle>
+                {/* arcs draw clockwise as you scroll */}
+                {NODE_DEG.map((d, i) => (
+                  <path
+                    key={d}
+                    d={arcPath(d + GAP, d + 90 - GAP)}
+                    fill="none"
+                    stroke="#59af8c"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    pathLength={1}
+                    strokeDasharray="1"
+                    strokeDashoffset={1 - seg(i)}
+                  />
                 ))}
-              </g>
-            </svg>
 
-            {/* step cards — circle corners on desktop, stacked on mobile. As a
-                card fades in its hairline turns mint: documented. Card 04, the
-                destination, is the only dashed one. */}
-            <div className="mt-6 grid gap-4 md:mt-0 md:block">
-              {STEPS.map((s, i) => {
-                const on = nodeOn(i)
-                return (
-                  <div
-                    key={s.n}
-                    className={`card md:absolute md:w-[230px] ${CORNERS[i]} ${i === 3 ? '!border-dashed' : ''}`}
-                    style={{
-                      opacity: on ? 1 : 0.4,
-                      backgroundColor: on ? '#ffffff' : undefined,
-                      borderColor: on ? 'var(--hl-mint)' : undefined,
-                      transition: 'opacity .4s ease, background-color .4s ease, border-color .4s ease',
-                    }}
-                  >
-                    <p className="hl-mono text-xs font-medium text-hardline-300">{s.n}</p>
-                    <p className="mt-1.5 text-base font-semibold text-deep-field">{s.title}</p>
-                    <p className="mt-1 text-sm leading-relaxed text-[color:var(--hl-text)]">{s.body}</p>
-                  </div>
-                )
-              })}
+                {/* nodes light up as the loop reaches them */}
+                {NODE_DEG.map((d, i) => {
+                  const { x, y } = pt(d)
+                  return (
+                    <g key={d} opacity={nodeOn(i) ? 1 : 0.25} style={{ transition: 'opacity .4s ease' }}>
+                      <circle cx={x} cy={y} r={16} fill="rgba(89,175,140,0.15)" />
+                      <circle cx={x} cy={y} r={7} fill="#59af8c" />
+                      <circle cx={x} cy={y} r={11} fill="none" stroke="#1f3f33" strokeOpacity="0.35" strokeWidth="1" />
+                    </g>
+                  )
+                })}
+
+                {/* center label: two words, nothing else */}
+                <text x={C} y={C - 4} textAnchor="middle" fontSize="17" fontWeight="600" fill="#0b1f17" letterSpacing="2">
+                  PROJECT
+                </text>
+                <text x={C} y={C + 20} textAnchor="middle" fontSize="17" fontWeight="600" fill="#0b1f17" letterSpacing="2">
+                  MEMORY
+                </text>
+
+                {/* once the loop closes, it feeds itself */}
+                <g className="motion-reduce:hidden" style={{ opacity: done ? 1 : 0, transition: 'opacity .6s ease' }}>
+                  {[0, 1, 2].map(k => (
+                    <circle key={k} r="3.5" fill="#59af8c">
+                      <animateMotion dur="9s" repeatCount="indefinite" begin={`${k * 3}s`} path={FULL_CIRCLE} />
+                    </circle>
+                  ))}
+                </g>
+              </svg>
             </div>
           </div>
         </div>
       </div>
-
-      {/* proof strip */}
-      <div className="mt-10 grid grid-cols-1 border-y border-[color:var(--rule-warm)] sm:grid-cols-3">
-        {PROOF.map((s, i) => (
-          <div
-            key={s.label}
-            className={`flex items-baseline gap-3 px-1 py-5 sm:flex-col sm:items-center sm:gap-1.5 sm:text-center ${
-              i > 0 ? 'border-t border-[color:var(--rule-warm)] sm:border-l sm:border-t-0' : ''
-            }`}
-          >
-            <p className="hl-mono text-[32px] font-normal leading-none tracking-[-0.02em] text-clay-deep">{s.value}</p>
-            <p className="text-[15px] font-medium leading-snug text-forest">{s.label}</p>
-          </div>
-        ))}
-      </div>
-
-      <p className="mx-auto mt-8 max-w-xl text-center text-[17px] leading-relaxed text-[color:var(--hl-text-muted)]">
-        {CLOSING}
-      </p>
     </section>
   )
 }
