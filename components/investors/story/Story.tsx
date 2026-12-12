@@ -16,6 +16,7 @@ import MoatStats from '@/components/investors/story/MoatStats'
 import Autonomy from '@/components/investors/story/Autonomy'
 import DecisionData from '@/components/investors/story/DecisionData'
 import Traction from '@/components/investors/story/Traction'
+import MoatTeaser from '@/components/investors/story/MoatTeaser'
 
 // Set by the /investors/book route before it redirects here, so the booking
 // pop-up opens over the (dimmed) story rather than a blank page.
@@ -239,6 +240,15 @@ export default function Story() {
             </section>
           </ScrollAnimator>
         </div>
+      </div>
+
+      {/* 4a · NEW moat teaser, for comparison. Combines MoatStats, MoatFlywheel and
+          Autonomy into one section. The three originals above and below are
+          untouched; delete whichever loses. */}
+      <div className="mx-auto w-full max-w-[1180px] px-6 pb-20 md:pb-28">
+        <ScrollAnimator>
+          <MoatTeaser />
+        </ScrollAnimator>
       </div>
 
       {/* 4b · The vision — full-bleed Deep Field band */}
