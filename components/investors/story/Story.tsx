@@ -271,31 +271,30 @@ export default function Story() {
 
           {/* 7 · The close — why now and booking, one dark container */}
           <ScrollAnimator>
-            <div className="hl-dark hl-dark-rich overflow-hidden rounded-[4px] px-8 py-12 text-center md:px-14 md:py-16">
+            <div className="hl-dark hl-dark-rich overflow-hidden rounded-[4px] px-8 py-12 text-left md:px-14 md:py-16">
               <p className="section-label">{WHYNOW_EYEBROW}</p>
               {WHYNOW_PARAS.map((para, i) => (
                 <p
                   key={para}
-                  className={`mx-auto max-w-xl text-lg leading-relaxed text-[color:var(--hl-text)] md:text-xl md:leading-relaxed ${i === 0 ? 'mt-5' : 'mt-4'}`}
+                  className={`max-w-xl text-lg leading-relaxed text-[color:var(--hl-text)] md:text-xl md:leading-relaxed ${i === 0 ? 'mt-5' : 'mt-4'}`}
                 >
                   {para}
                 </p>
               ))}
-              <p className="mx-auto mt-8 max-w-xl text-xl font-semibold leading-snug text-[color:var(--hl-text)] md:text-[1.75rem] md:leading-[1.3]">
+              {/* Same size as the paragraphs above; weight and mint carry the payoff. */}
+              <p className="mt-6 max-w-xl text-lg font-semibold leading-relaxed text-[color:var(--hl-text)] md:text-xl md:leading-relaxed">
                 {WHYNOW_PAYOFF[0]}
-                <span className="mt-3 block text-mint-400">{WHYNOW_PAYOFF[1]}</span>
+                <span className="mt-1 block text-mint-400">{WHYNOW_PAYOFF[1]}</span>
               </p>
 
-              <p className="mx-auto mt-8 max-w-md text-base leading-relaxed text-[color:var(--hl-text-muted)]">
-                {CTA_SUB}
-              </p>
-
-              <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <div className="mt-10 flex flex-col items-start gap-3 sm:flex-row">
                 <button type="button" onClick={() => setBookingOpen(true)} className="btn-demo">
                   {CTA_BOOK}
                 </button>
                 <NewsletterSignup className="btn-outline-dark" />
               </div>
+
+              <p className="mt-4 max-w-md text-[12px] leading-relaxed text-[color:var(--hl-text-muted)]">{CTA_SUB}</p>
             </div>
           </ScrollAnimator>
 

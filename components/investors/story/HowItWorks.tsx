@@ -12,19 +12,19 @@ import { useEffect, useRef } from 'react'
 
    Three scroll stages, each with copy pinned in the left panel:
      1 Capture      — a live call; nodes scatter in.
-     2 Intelligence — nodes settle into a cross-linked knowledge map (project
-                      memory).
-     3 Autonomous   — the same map stays where it is and recedes a little.
-                      Hardline (the gear) appears inside it as the orchestrator,
-                      tech-stack logos fade in around the edge, and one decision
-                      path at a time lights up: a person, the field event they
-                      raised, Hardline, the workflows it runs (each writing into
-                      its systems), the outcome, and a signal back to Hardline
-                      (the learning loop). After the last path, Hardline floats
-                      to the top and the workflows and systems organize beneath
-                      it into the tech-stack tree.
+     2 Intelligence — nodes settle into a cross-linked knowledge map. Once it
+                      has formed, the map recedes a little, Hardline (the gear)
+                      appears inside it as the orchestrator, tech-stack logos
+                      fade in around the edge, and one decision path at a time
+                      lights up, starting with Mike, foreman: a person, the
+                      field event they raised, Hardline, the workflows it runs
+                      (each writing into its systems), the outcome, and a signal
+                      back to Hardline (the learning loop).
+     3 Autonomous   — once the paths have finished, Hardline floats to the top
+                      and the workflows and systems organize beneath it into
+                      the tech-stack tree.
 
-   The page holds at the end of this section until step 3 has finished once,
+   The page holds at the end of this section until the finale has played once,
    so every visitor sees the whole sequence (a thin progress line shows it).
    ============================================================================= */
 
@@ -171,7 +171,8 @@ const WRITE_T = 0.4 // a workflow's write into its systems
 const ORG_START = FLOWS.length * CYCLE - GAP
 const ORG_DUR = 2.0
 const TREE_LINKS = 1.3
-const DONE_T = ORG_START + ORG_DUR * 0.6 + TREE_LINKS + 0.4
+const FIN_DONE = ORG_DUR * 0.6 + TREE_LINKS + 0.4 // finale length
+const DONE_T = ORG_START + FIN_DONE
 
 // Copy: edit freely. Each body is a list of paragraphs.
 const STEPS: { tag: string; title: string; body: string[]; close?: string }[] = [
@@ -202,7 +203,10 @@ const STEPS: { tag: string; title: string; body: string[]; close?: string }[] = 
 
 const S1_END = 0.32
 const S2_END = 0.68
-const S3_IN = 0.07 // scroll distance over which step 3's look fades in
+// The map finishes forming partway through step 2; from there the decision
+// paths play (starting with Mike, foreman) while the Intelligence copy is up.
+const S_PATHS = S1_END + (S2_END - S1_END) * 0.62
+const S3_IN = 0.07 // scroll distance over which the paths' look fades in
 
 type Curve = { x0: number; y0: number; cx: number; cy: number; x1: number; y1: number }
 type Box = { x: number; y: number; w: number; h: number }
@@ -455,8 +459,9 @@ export default function HowItWorks() {
 
     // ---- drawing ----
     let animT = 0
-    let flowT = 0 // seconds spent in step 3; resets when you scroll back
-    let unlocked = reduced // the page may scroll past once step 3 has finished
+    let flowT = 0 // seconds of decision paths played; resets when you scroll back above them
+    let finT = 0 // seconds of the finale played; runs in step 3 once the paths are done
+    let unlocked = reduced // the page may scroll past once the finale has finished
 
     // Where the step-3 loop is right now (frozen once the finale begins).
     function flowState() {
@@ -480,8 +485,8 @@ export default function HowItWorks() {
         const t = p / S1_END
         phoneAlpha = 1 - easeInOut(clamp(t * 1.3))
         s1 = easeInOut(t) * 0.2
-      } else if (p <= S2_END) {
-        const t = (p - S1_END) / (S2_END - S1_END)
+      } else if (p <= S_PATHS) {
+        const t = (p - S1_END) / (S_PATHS - S1_END)
         phoneAlpha = 0
         s1 = 0.2 + easeInOut(t) * 0.8
       } else {
@@ -489,22 +494,31 @@ export default function HowItWorks() {
         s1 = 1
       }
       const stage = p < S1_END ? 0 : p <= S2_END ? 1 : 2
-      // k: how far step 3's look has come in (0 = exactly step 2).
-      const k = stage === 2 ? easeInOut(clamp((p - S2_END) / S3_IN)) : 0
-      if (stage === 2) {
+      // k: how far the paths' look has come in (0 = the plain map). It starts
+      // once the map has formed, late in step 2.
+      const inPaths = p >= S_PATHS
+      const k = inPaths ? easeInOut(clamp((p - S_PATHS) / S3_IN)) : 0
+      if (inPaths) {
         if (!reduced) flowT += dt
       } else {
         flowT = 0
       }
-      if (!unlocked && flowT >= DONE_T) unlocked = true
+      // The finale waits for step 3 and for the paths to finish.
+      if (stage === 2 && flowT >= ORG_START) {
+        if (!reduced) finT += dt
+      } else if (stage < 2) {
+        finT = 0
+      }
+      if (!unlocked && finT >= FIN_DONE) unlocked = true
       // o: the finale (Hardline floats up, everything organizes into the tree).
-      const o = reduced || stage < 2 ? 0 : easeInOut(clamp((flowT - ORG_START) / ORG_DUR))
-      const treeT = reduced ? 0 : easeOut5(clamp((flowT - ORG_START - ORG_DUR * 0.6) / TREE_LINKS))
+      const o = reduced ? 0 : easeInOut(clamp(finT / ORG_DUR))
+      const treeT = reduced ? 0 : easeOut5(clamp((finT - ORG_DUR * 0.6) / TREE_LINKS))
       updateDom(stage)
       if (progressEl) {
-        const show = stage === 2 && !reduced && flowT < DONE_T + 0.6
-        progressEl.style.opacity = show ? (flowT < DONE_T ? '1' : '0') : '0'
-        progressEl.style.transform = `scaleX(${clamp(flowT / DONE_T).toFixed(4)})`
+        const played = Math.min(flowT, ORG_START) + finT
+        const show = stage === 2 && !reduced && finT < FIN_DONE + 0.6
+        progressEl.style.opacity = show ? (finT < FIN_DONE ? '1' : '0') : '0'
+        progressEl.style.transform = `scaleX(${clamp(played / DONE_T).toFixed(4)})`
       }
 
       ctx!.clearRect(0, 0, W, H)
