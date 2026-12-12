@@ -23,10 +23,10 @@ export default function Hero() {
 
           <div className="flex justify-center md:justify-end">
             <Image
-              src="/native-phone.png"
-              alt="Hardline's voice-first call interface, with live tasks and an automatic call summary"
-              width={463}
-              height={597}
+              src="/call-summary-phones.png"
+              alt="A client call on one phone and Hardline's automatic call summary on the other, with the change order, cost and to-dos pulled out"
+              width={1568}
+              height={1992}
               priority
               className="h-auto w-full max-w-[653px]"
             />
