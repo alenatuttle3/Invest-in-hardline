@@ -37,7 +37,7 @@ export default function WhatToExpect() {
                 i === 0 ? 'md:pl-0' : 'md:border-l'
               } ${i === CARDS.length - 1 ? 'border-b-0 md:pr-0' : ''}`}
             >
-              <span className="hl-mono text-[32px] font-normal leading-none text-deep-field">
+              <span className="hl-mono text-[32px] font-normal leading-none text-clay-deep">
                 {c.n}
               </span>
               <div className="flex items-baseline justify-between gap-3">

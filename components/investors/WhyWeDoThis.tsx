@@ -13,6 +13,7 @@ export default function WhyWeDoThis() {
           <p className="section-label mb-6">Why we&apos;re doing this</p>
 
           {/* Solid Forest panel, like the testimonial hero on hardlineapp.com */}
+          <div className="hl-hatch hl-hatch-dark">
           <figure className="rounded-[4px] bg-forest p-8 md:p-10">
             <div className="space-y-6 text-xl font-semibold leading-relaxed text-paper md:text-2xl md:leading-relaxed">
               {PARAGRAPHS.map((p, i) => (
@@ -23,6 +24,7 @@ export default function WhyWeDoThis() {
               {SIGNATURE}
             </figcaption>
           </figure>
+          </div>
         </div>
       </div>
     </section>

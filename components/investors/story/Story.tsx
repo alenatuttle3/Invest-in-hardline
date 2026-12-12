@@ -9,8 +9,10 @@ import { ACCESS_KEY, type InvestorFormData } from '@/lib/qualify'
 import ScrollAnimator from '@/components/ScrollAnimator'
 import VideoPlayer from '@/components/investors/story/VideoPlayer'
 import HowItWorks from '@/components/investors/story/HowItWorks'
-import MoatFlywheel from '@/components/investors/story/MoatFlywheel'
 import TeamPhoto from '@/components/investors/story/TeamPhoto'
+import DecisionData from '@/components/investors/story/DecisionData'
+import Traction from '@/components/investors/story/Traction'
+import MoatTeaser from '@/components/investors/story/MoatTeaser'
 
 // Set by the /investors/book route before it redirects here, so the booking
 // pop-up opens over the (dimmed) story rather than a blank page.
@@ -21,7 +23,7 @@ const MARKER = 'Stage 2 of 3 · The Story'
 const READ_TIME = '~4 min'
 
 const VIDEO_EYEBROW = 'The origin'
-const VIDEO_HEADING = 'One phone call. A two inch scope change. $100,000 gone.'
+const VIDEO_HEADING = 'One phone call. A two inch scope change. $150,000 gone.'
 const VIDEO_LINE =
   'The field runs on physical presence, visual judgment, and 70 phone calls a day. Not one of those conversations has ever been captured.'
 
@@ -54,8 +56,6 @@ const TRACTION_STATS = [
   },
 ]
 
-const MOAT_EYEBROW = 'Why this compounds'
-const MOAT_LEAD = 'Every call makes it smarter. Every day makes it harder to leave.'
 
 const WHYNOW_EYEBROW = 'Why now'
 const WHYNOW_QUOTE =
@@ -173,7 +173,14 @@ export default function Story() {
               </div>
             </section>
           </ScrollAnimator>
+        </div>
+      </div>
 
+      {/* 1b · The problem in data — full-bleed Deep Field band */}
+      <DecisionData />
+
+      <div className="mx-auto w-full max-w-[720px] px-6 py-20 md:py-28">
+        <div className="space-y-20 md:space-y-28">
           {/* 2 · The bridge — problem video → solution scene */}
           <ScrollAnimator>
             <section className="text-center">
@@ -203,17 +210,22 @@ export default function Story() {
       {/* 3 · How it works — full-bleed, scroll-driven scene */}
       <HowItWorks />
 
+      {/* 4 · Our moat is project memory — the self-feeding flywheel */}
+      <div className="mx-auto w-full max-w-[720px] px-6 pt-20 md:pt-28">
+        <ScrollAnimator>
+          <MoatTeaser />
+        </ScrollAnimator>
+      </div>
+
+      {/* 5 · Traction — wider than the reading column */}
+      <div className="mx-auto w-full max-w-[1040px] px-6 pt-20 md:pt-28">
+        <ScrollAnimator>
+          <Traction />
+        </ScrollAnimator>
+      </div>
+
       <div className="mx-auto w-full max-w-[720px] px-6">
         <div className="space-y-20 py-20 md:space-y-28 md:py-28">
-          {/* 4 · Why this compounds — the moat, as a self-feeding flywheel */}
-          <ScrollAnimator>
-            <section>
-              <Eyebrow>{MOAT_EYEBROW}</Eyebrow>
-              <h2 className="hl-h3">{MOAT_LEAD}</h2>
-
-              <MoatFlywheel />
-            </section>
-          </ScrollAnimator>
 
           {/* 5 · Traction — hidden
           <ScrollAnimator>
