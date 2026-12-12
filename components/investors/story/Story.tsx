@@ -281,10 +281,9 @@ export default function Story() {
                   {para}
                 </p>
               ))}
-              {/* Same size as the paragraphs above; weight and mint carry the payoff. */}
+              {/* Same size as the paragraphs above; weight carries the payoff. */}
               <p className="mt-6 max-w-xl text-lg font-semibold leading-relaxed text-[color:var(--hl-text)] md:text-xl md:leading-relaxed">
-                {WHYNOW_PAYOFF[0]}
-                <span className="mt-1 block text-mint-400">{WHYNOW_PAYOFF[1]}</span>
+                {WHYNOW_PAYOFF[0]} {WHYNOW_PAYOFF[1]}
               </p>
 
               <div className="mt-10 flex flex-col items-start gap-3 sm:flex-row">
