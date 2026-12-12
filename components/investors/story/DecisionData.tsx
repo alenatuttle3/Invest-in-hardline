@@ -6,19 +6,15 @@ import { useEffect, useRef, useState } from 'react'
    Random sample of 2,948 screened call transcripts across seven contractor
    accounts, Oct 10 to Dec 9, 2026. Topics overlap, so they don't sum to 59%.
 
-   A card with "6 in every 10 calls" on the left, the topic breakdown on the
+   A card with "59% of calls" on the left, the topic breakdown on the
    right. */
 
 const EYEBROW = 'The data'
-const HEADING = "That wasn't an isolated incident."
-const LEAD =
-  'We analyzed a random sample of nearly 3,000 phone calls on Hardline across seven construction companies.'
-const HERO_BODY =
-  'contained information needed to move a project forward. Approvals, pricing, scope changes and dependencies.'
+const HEADING = 'Conversation is the interface for how projects move forward.'
+const LEAD = "Karly's example wasn't an isolated incident. We analyzed 3,000 phone calls to prove that."
+const HERO_BODY = 'of calls contained decisions relating to the project.'
 
 const CHART_HEADING = 'What the field is actually talking about'
-const FOOTNOTE =
-  'Based on 2,948 phone calls. Individual calls may contain multiple topics. 59% contained decision-related context.'
 
 const TOPICS: [string, number][] = [
   ['Schedule & sequencing', 43.6],
@@ -71,10 +67,10 @@ export default function DecisionData() {
         <div ref={chartRef} className="mt-12 grid gap-10 md:mt-16 md:grid-cols-[0.75fr_1.25fr] md:gap-14">
           {/* Left: the headline number, as a card */}
           <div className="self-start rounded-[4px] border border-[color:var(--rule-dark)] p-8">
-            <p className="text-[44px] font-normal leading-[1.05] tracking-[-0.03em] text-paper md:text-[52px]">
-              <span className="text-mint-400">6</span> in every 10 calls
+            <p className="hl-mono text-[64px] font-normal leading-none tracking-[-0.03em] text-paper md:text-[80px]">
+              <span className="text-mint-400">59%</span>
             </p>
-            <p className="mt-5 text-[19px] leading-snug text-[color:var(--paper-80)]">{HERO_BODY}</p>
+            <p className="mt-4 text-[19px] leading-snug text-[color:var(--paper-80)]">{HERO_BODY}</p>
           </div>
 
           {/* Right: the topic breakdown, bars grow in on scroll */}
@@ -103,7 +99,6 @@ export default function DecisionData() {
                 </li>
               ))}
             </ul>
-            <p className="mt-6 text-[15px] leading-relaxed text-[color:var(--paper-60)]">{FOOTNOTE}</p>
           </div>
         </div>
       </div>
