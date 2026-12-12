@@ -10,7 +10,8 @@ import { useEffect, useRef } from 'react'
    freezes the ambient motion (pulse / particles) but keeps the
    scroll-mapped stages so the story still reads.
 
-   Three scroll stages, each with copy pinned in the left panel:
+   Two scroll stages on the page (the third, automation, moved into the
+   tech-stack section), each with copy pinned in the left panel:
      1 Capture      — a live call; nodes scatter in.
      2 Intelligence — nodes settle into a cross-linked knowledge map.
      3 Automation   — the map's authored artifacts (the workflow dots) slide out
@@ -129,15 +130,13 @@ const STEPS = [
     title: 'Every job, finally with a memory.',
     body: 'Projects, phases, subcontractors, issues, and decisions, all cross-linked in real time. The institutional knowledge that used to walk out the door when someone quit. Now it stays.',
   },
-  {
-    tag: '03 / Automation',
-    title: 'Hardline holds the authoring pen. Every tool on the job runs on what we capture.',
-    body: "The field conversation is where every decision is made. Hardline captures it first and writes it into every system the project depends on. Not just an integration, the source of truth for the field. And users don't need to lift a finger.",
-  },
 ]
 
-const S1_END = 0.34
-const S2_END = 0.67
+// Two stages on the page. The authoring-pen step (stage 3) now lives in the
+// tech-stack section below, so stage 2 runs to the end of the scroll and the
+// stage-3 drawing below never starts (s2 stays 0).
+const S1_END = 0.5
+const S2_END = 1
 
 type SystemLayout = { key: string; name: string; color: string; x: number; y: number }
 type McpLayout = { name: string; color: string; x: number; y: number }
@@ -331,7 +330,7 @@ export default function HowItWorks() {
         phoneAlpha = 1 - easeInOut(clamp(t * 1.3))
         s1 = easeInOut(t) * 0.2
         s2 = 0
-      } else if (p < S2_END) {
+      } else if (p <= S2_END) {
         const t = (p - S1_END) / (S2_END - S1_END)
         phoneAlpha = 0
         s1 = 0.2 + easeInOut(t) * 0.8
@@ -342,7 +341,7 @@ export default function HowItWorks() {
         s1 = 1
         s2 = easeInOut(t)
       }
-      const stage = p < S1_END ? 0 : p < S2_END ? 1 : 2
+      const stage = p < S1_END ? 0 : p <= S2_END ? 1 : 2
       updateDom(stage)
 
       ctx!.clearRect(0, 0, W, H)
@@ -725,7 +724,7 @@ function hexA(hex: string, a: number) {
 }
 
 const CSS = `
-.hl-howitworks { position: relative; height: 500vh; background: #f5f4f1; color: #1f3f33; font-family: var(--hl-font), sans-serif; border-top: 1px solid rgba(31,63,51,0.16); border-bottom: 1px solid rgba(31,63,51,0.16); }
+.hl-howitworks { position: relative; height: 360vh; background: #f5f4f1; color: #1f3f33; font-family: var(--hl-font), sans-serif; border-top: 1px solid rgba(31,63,51,0.16); border-bottom: 1px solid rgba(31,63,51,0.16); }
 .hl-howitworks .hiw-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .hl-howitworks .hiw-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hl-howitworks .hiw-phone { position: absolute; left: 70%; top: 50%; transform: translate(-50%, -50%); height: min(78vh, 760px); aspect-ratio: 1080 / 1920; background-image: url("/investors/hardline-call.gif"); background-repeat: no-repeat; background-position: center; background-size: contain; z-index: 2; pointer-events: none; opacity: 1; }
