@@ -10,13 +10,13 @@ import { useEffect, useRef } from 'react'
    freezes the ambient motion (pulse / particles) but keeps the
    scroll-mapped stages so the story still reads.
 
-   Two scroll stages on the page (the third, automation, moved into the
-   tech-stack section), each with copy pinned in the left panel:
+   Three scroll stages, each with copy pinned in the left panel:
      1 Capture      — a live call; nodes scatter in.
      2 Intelligence — nodes settle into a cross-linked knowledge map.
-     3 Automation   — the map's authored artifacts (the workflow dots) slide out
-                      of the map into a hierarchy, then lines flow down into the
-                      systems of record and up to Hardline at the apex.
+     3 Tech stack   — the map's workflow dots slide out into a tree: Hardline at
+                      the apex, the workflows in the middle, and the systems of
+                      record (real logos) along the bottom. Signals run both
+                      ways: down from Hardline into every tool, and back up.
    ============================================================================= */
 
 type Cat = 'project' | 'phase' | 'person' | 'issue' | 'decision' | 'workflow'
@@ -28,7 +28,7 @@ type NodeDef = {
   x: number // % of map width
   y: number // % of map height
   label: string
-  dest?: string // stage-3 system this artifact flows into
+  dests?: string[] // stage-3 systems this workflow writes into
   color?: string
 }
 
@@ -78,13 +78,13 @@ const NODES: NodeDef[] = [
   { id: 'dec_pour', cat: 'decision', imp: 2, x: 36, y: 42, label: 'Pour date: Tue 7am' },
   { id: 'dec_sub', cat: 'decision', imp: 1, x: 60, y: 70, label: 'Sub swap approved' },
   { id: 'dec_rfi', cat: 'decision', imp: 2, x: 60, y: 18, label: 'RFI #47 resolved' },
-  { id: 'wf_rfi', cat: 'workflow', dest: 'procore', imp: 3, x: 52, y: 42, label: 'RFI' },
-  { id: 'wf_log', cat: 'workflow', dest: 'procore', imp: 2, x: 28, y: 37, label: 'Daily Report' },
-  { id: 'wf_draw', cat: 'workflow', dest: 'acc', imp: 2, x: 64, y: 34, label: 'Drawing Rev' },
-  { id: 'wf_insp', cat: 'workflow', dest: 'fieldwire', imp: 2, x: 66, y: 91, label: 'Inspection' },
-  { id: 'wf_punch', cat: 'workflow', dest: 'fieldwire', imp: 2, x: 42, y: 74, label: 'Safety Report' },
-  { id: 'wf_model', cat: 'workflow', dest: 'constructable', imp: 2, x: 70, y: 57, label: 'Submittal' },
-  { id: 'wf_task', cat: 'workflow', dest: 'jobtread', imp: 2, x: 46, y: 58, label: 'Change Order' },
+  { id: 'wf_log', cat: 'workflow', dests: ['procore', 'fieldwire', 'buildertrend'], imp: 2, x: 28, y: 37, label: 'Daily Report' },
+  { id: 'wf_rfi', cat: 'workflow', dests: ['procore', 'autodesk'], imp: 3, x: 52, y: 42, label: 'RFI' },
+  { id: 'wf_draw', cat: 'workflow', dests: ['msproject', 'oracle', 'procore'], imp: 2, x: 64, y: 34, label: 'Schedule Update' },
+  { id: 'wf_insp', cat: 'workflow', dests: ['fieldwire', 'procore'], imp: 2, x: 66, y: 91, label: 'Safety Inspection' },
+  { id: 'wf_task', cat: 'workflow', dests: ['sage', 'procore', 'buildertrend'], imp: 2, x: 46, y: 58, label: 'Change Order' },
+  { id: 'wf_punch', cat: 'workflow', dests: ['fieldwire', 'buildertrend', 'autodesk'], imp: 2, x: 42, y: 74, label: 'Follow-up' },
+  { id: 'wf_model', cat: 'workflow', dests: ['powerbi', 'oracle', 'sage'], imp: 2, x: 70, y: 57, label: 'Risk & Legal' },
 ]
 
 const EDGES: [string, string][] = [
@@ -105,18 +105,21 @@ const EDGES: [string, string][] = [
   ['proj_a', 'proj_b'], ['elec', 'foundation'],
 ]
 
-// Stage-3 destinations: the systems of record the artifacts flow into, plus a
-// chat cluster you can pull custom outputs from.
-type SystemDef = { key: string; name: string; color: string }
+// Stage-3 destinations: the systems of record from the deck, drawn as logo
+// chips. Icon-only marks carry their name beside them (desktop only).
+type SystemDef = { key: string; src: string; name?: string }
 const SYSTEMS: SystemDef[] = [
-  { key: 'procore', name: 'Procore', color: '#1f3f33' },
-  { key: 'acc', name: 'Autodesk ACC', color: '#1f3f33' },
-  { key: 'fieldwire', name: 'Fieldwire', color: '#1f3f33' },
-  { key: 'constructable', name: 'Constructable', color: '#1f3f33' },
-  { key: 'jobtread', name: 'JobTread', color: '#1f3f33' },
+  { key: 'procore', src: '/investors/logos/procore.png' },
+  { key: 'fieldwire', src: '/investors/logos/fieldwire.png' },
+  { key: 'autodesk', src: '/investors/logos/autodesk.png', name: 'Autodesk' },
+  { key: 'buildertrend', src: '/investors/logos/buildertrend.png' },
+  { key: 'sage', src: '/investors/logos/sage.png' },
+  { key: 'oracle', src: '/investors/logos/oracle.png' },
+  { key: 'msproject', src: '/investors/logos/microsoft-project.png', name: 'Project' },
+  { key: 'powerbi', src: '/investors/logos/power-bi.png', name: 'Power BI' },
 ]
-// Hardline's own MCP endpoint — a branch that only drops halfway (it's the
-// source, not a downstream tool), so anything can pull the same context.
+// Hardline's own MCP endpoint — a branch that only drops to the workflow tier
+// (it's the source, not a downstream tool), so anything can pull the same context.
 const MCP = { name: 'Hardline MCP', color: '#1f3f33' }
 
 const STEPS = [
@@ -130,15 +133,17 @@ const STEPS = [
     title: 'Every job, finally with a memory.',
     body: 'Projects, phases, subcontractors, issues, and decisions, all cross-linked in real time. The institutional knowledge that used to walk out the door when someone quit. Now it stays.',
   },
+  {
+    tag: '03 / Tech stack',
+    title: 'Hardline is the source for the full tech stack.',
+    body: 'Hardline holds the authoring pen. Every decision made in the field flows into the workflows and systems the job already runs on, and their updates flow back, without anyone lifting a finger. Plus Hardline MCP, so any tool or AI can pull the same context.',
+  },
 ]
 
-// Two stages on the page. The authoring-pen step (stage 3) now lives in the
-// tech-stack section below, so stage 2 runs to the end of the scroll and the
-// stage-3 drawing below never starts (s2 stays 0).
-const S1_END = 0.5
-const S2_END = 1
+const S1_END = 0.3
+const S2_END = 0.6
 
-type SystemLayout = { key: string; name: string; color: string; x: number; y: number }
+type ChipLayout = { key: string; x: number; y: number; w: number; h: number }
 type McpLayout = { name: string; color: string; x: number; y: number }
 
 export default function HowItWorks() {
@@ -188,7 +193,7 @@ export default function HowItWorks() {
       tx: 0, ty: 0, // map target (px)
       px: 0, py: 0, // current (px)
       hx: 0, hy: 0, // stage-3 artifact target (px)
-      destX: 0, destY: 0, // its system position (px)
+      dests: [] as { x: number; y: number }[], // its systems' chip tops (px)
       seed: i + 1,
     }))
 
@@ -198,7 +203,15 @@ export default function HowItWorks() {
     let narrow = false
     let apexPos = { x: 0, y: 0 }
     let apexR = 13
-    let sysLayout: SystemLayout[] = []
+    let chips: ChipLayout[] = []
+    const chipPos: Record<string, ChipLayout> = {}
+    // Logo images for the chips (drawn once loaded; the rAF loop picks them up).
+    const logos: Record<string, HTMLImageElement> = {}
+    SYSTEMS.forEach(sys => {
+      const img = new Image()
+      img.src = sys.src
+      logos[sys.key] = img
+    })
     let mcpLayout: McpLayout = { name: MCP.name, color: MCP.color, x: 0, y: 0 }
 
     function layout() {
@@ -223,82 +236,64 @@ export default function HowItWorks() {
       computeHierarchy()
     }
 
-    // Stage-3 hierarchy — kept in the right column so the left panel copy stays
-    // legible, exactly like stages 1–2. Systems along the bottom, artifacts (the
-    // migrating workflow nodes) in the middle, Hardline at the apex.
+    // Stage-3 tree, kept in the right column so the left panel copy stays
+    // legible: Hardline at the apex, the workflows staggered in two rows in the
+    // middle (plus the MCP branch), and the logo chips in a 4 x 2 grid below.
     function computeHierarchy() {
-      const nBottom = SYSTEMS.length + 1 // systems + chat
+      const wfs = nodes.filter(n => n.def.cat === 'workflow')
+      const cols = 4
+      let cx: number
+      let chipW: number
+      let chipH: number
+      let gap: number
+      let rowY: number[]
       if (!narrow) {
-        // Compact vertical span, aligned with the left copy block (not towering
-        // above it): apex sits lower and the tiers sit closer together.
-        const cx = W * 0.72
-        apexPos = { x: cx, y: H * 0.25 }
-        const midY = H * 0.51
-        const botY = H * 0.78
-        const colGap = Math.min(W * 0.082, 110)
-        sysLayout = SYSTEMS.map((s, i) => ({
-          key: s.key,
-          name: s.name,
-          color: s.color,
-          x: cx + (i - (nBottom - 1) / 2) * colGap,
-          y: botY,
-        }))
-        const sysPos: Record<string, { x: number; y: number }> = {}
-        sysLayout.forEach(s => (sysPos[s.key] = { x: s.x, y: s.y }))
-
-        // Artifact targets: group workflow nodes by their system, sit them above
-        // it (two side by side when a system has a pair).
-        const bySys: Record<string, typeof nodes> = {}
-        nodes.forEach(n => {
-          if (n.def.cat === 'workflow' && n.def.dest) (bySys[n.def.dest] ||= []).push(n)
+        cx = W * 0.71
+        const span = Math.min(W * 0.42, 620)
+        // The workflow tier runs a little wider than the chips so its labels
+        // have room to breathe on narrower desktops.
+        const wfSpan = Math.min(W * 0.47, 680)
+        apexPos = { x: cx, y: H * 0.17 }
+        gap = 12
+        chipW = Math.min(150, (span - gap * (cols - 1)) / cols)
+        chipH = 52
+        rowY = [H * 0.7, H * 0.7 + chipH + gap]
+        // Workflows (and MCP last) across the same span, alternate rows staggered.
+        const slots = wfs.length + 1
+        const step = wfSpan / (slots - 1)
+        wfs.forEach((n, i) => {
+          n.hx = cx - wfSpan / 2 + i * step
+          n.hy = H * (i % 2 ? 0.51 : 0.43)
         })
-        // Each system's artifacts stack straight above it, so every connector is
-        // a clean vertical column — down into the system, up to Hardline — with
-        // nothing crossing.
-        Object.entries(bySys).forEach(([key, arr]) => {
-          const pos = sysPos[key]
-          if (!pos) return
-          arr.forEach((n, j) => {
-            n.hx = pos.x
-            n.hy = midY - j * 56
-            n.destX = pos.x
-            n.destY = pos.y
-          })
-        })
-
-        // Far-right MCP branch: same rightmost column, but it only drops to the
-        // middle tier (halfway) rather than to a system at the bottom.
-        const mcpX = cx + (SYSTEMS.length - (nBottom - 1) / 2) * colGap
-        mcpLayout = { name: MCP.name, color: MCP.color, x: mcpX, y: midY }
+        mcpLayout = { name: MCP.name, color: MCP.color, x: cx + wfSpan / 2, y: H * 0.43 }
       } else {
-        // Mobile: the step text fills the top half, so a compact chart lives in
-        // the lower area — apex + the artifacts and systems interleaved is too
-        // dense, so just show apex → systems (+ chat) with the artifacts folded
-        // into the destinations.
-        const cx = W * 0.5
-        apexPos = { x: cx, y: H * 0.6 }
-        const perRow = 3
-        const colGap = Math.min(W * 0.27, 130)
-        const rowY = [H * 0.78, H * 0.92]
-        const bottom = [...SYSTEMS, { key: 'mcp', name: 'Hardline MCP', color: MCP.color }]
-        sysLayout = bottom.map((b, i) => {
-          const row = Math.floor(i / perRow)
-          const col = i % perRow
-          const x = cx + (col - (perRow - 1) / 2) * colGap + (row === 1 ? colGap * 0.25 : 0)
-          return { key: b.key, name: b.name, color: b.color, x, y: rowY[row] }
-        })
-        const sysPos: Record<string, { x: number; y: number }> = {}
-        sysLayout.forEach(s => (sysPos[s.key] = { x: s.x, y: s.y }))
-        nodes.forEach(n => {
-          if (n.def.cat === 'workflow' && n.def.dest && sysPos[n.def.dest]) {
-            n.hx = sysPos[n.def.dest].x
-            n.hy = sysPos[n.def.dest].y
-            n.destX = sysPos[n.def.dest].x
-            n.destY = sysPos[n.def.dest].y
-          }
+        cx = W * 0.5
+        apexPos = { x: cx, y: H * 0.64 }
+        gap = 8
+        chipW = (W - 32 - gap * (cols - 1)) / cols
+        chipH = 40
+        rowY = [H * 0.8, H * 0.8 + chipH + gap]
+        wfs.forEach(n => {
+          n.hx = n.tx
+          n.hy = n.ty
         })
         mcpLayout = { name: MCP.name, color: MCP.color, x: 0, y: 0 }
       }
+      chips = SYSTEMS.map((sys, i) => {
+        const row = Math.floor(i / cols)
+        const col = i % cols
+        return {
+          key: sys.key,
+          x: cx + (col - (cols - 1) / 2) * (chipW + gap),
+          y: rowY[row],
+          w: chipW,
+          h: chipH,
+        }
+      })
+      chips.forEach(c => (chipPos[c.key] = c))
+      wfs.forEach(n => {
+        n.dests = (n.def.dests ?? []).map(k => ({ x: chipPos[k].x, y: chipPos[k].y - chipPos[k].h / 2 }))
+      })
     }
 
     function scrollProgress() {
@@ -460,72 +455,129 @@ export default function HowItWorks() {
       ctx!.stroke()
     }
 
-    // Stage 3 links (under the dots): once the artifacts have arrived, lines flow
-    // down into the systems and up to Hardline.
+    // Stage 3 links (under the dots and chips): lines grow down from Hardline
+    // to each workflow, then from each workflow into the systems it writes to.
+    // Signals then run both ways: clay going down (Hardline authoring into the
+    // tools), mint coming back up (the tools' updates feeding Hardline).
     function drawHierarchyLinks(s2: number) {
       ctx!.save()
       ctx!.lineCap = 'round'
       const apex = apexPos
-      const upA = ramp(s2, 0.48, 0.82)
-      const downA = ramp(s2, 0.54, 0.9)
-      const mcpA = ramp(s2, 0.4, 0.7)
-      const upDrawT = easeOut5(clamp((s2 - 0.46) / 0.4))
-      const downDrawT = easeOut5(clamp((s2 - 0.52) / 0.4))
+      const upA = ramp(s2, 0.48, 0.8)
+      const downA = ramp(s2, 0.56, 0.88)
+      const upDrawT = easeOut5(clamp((s2 - 0.46) / 0.36))
+      const downDrawT = easeOut5(clamp((s2 - 0.56) / 0.36))
+      const wfs = nodes.filter(n => n.def.cat === 'workflow')
 
-      nodes.forEach(n => {
-        if (n.def.cat !== 'workflow') return
-        drawLink(apex.x, apex.y, n.px, n.py, '#1f3f33', 0.4 * upA, 1.2, upDrawT) // up to Hardline
-        drawLink(n.px, n.py, n.destX, n.destY, n.color, 0.34 * downA, 1, downDrawT) // down to system
-      })
       if (!narrow) {
-        // MCP branch: from the apex straight down to the halfway node.
-        drawLink(apex.x, apex.y, mcpLayout.x, mcpLayout.y, MCP.color, 0.5 * mcpA, 1.6, upDrawT)
+        wfs.forEach(n => {
+          drawLink(apex.x, apex.y, n.px, n.py, '#1f3f33', 0.4 * upA, 1.2, upDrawT)
+          n.dests.forEach(d => drawLink(n.px, n.py, d.x, d.y, '#a85e42', 0.3 * downA, 1, downDrawT))
+        })
+        drawLink(apex.x, apex.y, mcpLayout.x, mcpLayout.y, MCP.color, 0.5 * upA, 1.6, upDrawT)
       } else {
-        sysLayout.forEach(s => drawLink(apex.x, apex.y, s.x, s.y, '#1f3f33', 0.4 * mcpA, 1.2, downDrawT))
+        chips.forEach(c => drawLink(apex.x, apex.y, c.x, c.y - c.h / 2, '#1f3f33', 0.35 * upA, 1.1, upDrawT))
       }
 
-      // Particles stream downward from the apex — Hardline powering the stack.
-      if (!reduced && upDrawT > 0.05) {
-        nodes.forEach((n, si) => {
-          if (n.def.cat !== 'workflow') return
-          const my = (apex.y + n.py) / 2
-          const t = ((animT * 0.35 + si * 0.14) % 1) * upDrawT
-          const x = bez(apex.x, apex.x, n.px, n.px, t)
-          const y = bez(apex.y, my, my, n.py, t)
-          ctx!.fillStyle = hexA('#a85e42', 0.9 * upA)
+      if (!reduced && downDrawT > 0.6) {
+        const pa = clamp((downDrawT - 0.6) / 0.4)
+        const dot = (x: number, y: number, color: string) => {
+          ctx!.fillStyle = hexA(color, 0.95 * pa)
           ctx!.beginPath()
-          ctx!.arc(x, y, 1.8, 0, Math.PI * 2)
+          ctx!.arc(x, y, 2.2, 0, Math.PI * 2)
           ctx!.fill()
-        })
+        }
+        // Point on the two-segment path apex -> workflow -> system at t in [0,1].
+        const along = (wx: number, wy: number, d: { x: number; y: number }, t: number) => {
+          if (t < 0.5) {
+            const u = t * 2
+            const my = (apex.y + wy) / 2
+            return [bez(apex.x, apex.x, wx, wx, u), bez(apex.y, my, my, wy, u)]
+          }
+          const u = (t - 0.5) * 2
+          const my = (wy + d.y) / 2
+          return [bez(wx, wx, d.x, d.x, u), bez(wy, my, my, d.y, u)]
+        }
+        let k = 0
+        if (!narrow) {
+          wfs.forEach(n => {
+            n.dests.forEach(d => {
+              k++
+              const tDown = (animT * 0.22 + k * 0.137) % 1
+              const tUp = 1 - ((animT * 0.22 + k * 0.137 + 0.5) % 1)
+              const [x1, y1] = along(n.px, n.py, d, tDown)
+              dot(x1, y1, '#a85e42')
+              const [x2, y2] = along(n.px, n.py, d, tUp)
+              dot(x2, y2, '#59af8c')
+            })
+          })
+        } else {
+          chips.forEach(c => {
+            k++
+            const my = (apex.y + c.y - c.h / 2) / 2
+            const ey = c.y - c.h / 2
+            const td = (animT * 0.3 + k * 0.21) % 1
+            const tu = 1 - ((animT * 0.3 + k * 0.21 + 0.5) % 1)
+            dot(bez(apex.x, apex.x, c.x, c.x, td), bez(apex.y, my, my, ey, td), '#a85e42')
+            dot(bez(apex.x, apex.x, c.x, c.x, tu), bez(apex.y, my, my, ey, tu), '#59af8c')
+          })
+        }
       }
       ctx!.restore()
     }
 
-    // Stage 3 nodes (over the links): systems, the MCP branch, and the apex.
+    // Stage 3 nodes (over the links): logo chips, the MCP branch, and the apex.
     function drawHierarchyNodes(s2: number) {
       ctx!.save()
-      const sysA = ramp(s2, 0.28, 0.6)
-      const mcpA = ramp(s2, 0.34, 0.66)
       const apexA = ramp(s2, 0.05, 0.3)
+      const mcpA = ramp(s2, 0.4, 0.7)
 
-      // Bottom-row labels are plain text (no backing pill) — nothing runs below
-      // these dots, so a pill would only clip the dots' glow.
-      ctx!.textAlign = 'center'
-      ctx!.textBaseline = 'alphabetic'
-      const sysR = narrow ? 6 : 7
-      sysLayout.forEach(s => {
-        paintDot(s.x, s.y, sysR, s.color, sysA, true)
+      chips.forEach((c, i) => {
+        const a = ramp(s2, 0.3 + i * 0.03, 0.52 + i * 0.03)
+        if (a <= 0.02) return
+        const x = c.x - c.w / 2
+        const y = c.y - c.h / 2 + (1 - a) * 10
+        ctx!.fillStyle = hexA('#ffffff', a)
+        roundRect(x, y, c.w, c.h, 4)
+        ctx!.fill()
+        ctx!.strokeStyle = hexA('#1f3f33', 0.16 * a)
+        ctx!.lineWidth = 1
+        ctx!.stroke()
+        const sys = SYSTEMS[i]
+        const img = logos[sys.key]
+        if (!img.complete || !img.naturalWidth) return
         ctx!.font = `600 15px ${FONT}`
-        ctx!.fillStyle = hexA('#1f3f33', sysA)
-        ctx!.fillText(s.name, s.x, s.y + sysR + 26)
+        const rawNameW = sys.name ? ctx!.measureText(sys.name).width + 8 : 0
+        // Name beside icon-only marks, only when the chip has room for both.
+        const showName = !!sys.name && !narrow && c.w - 22 - rawNameW >= 30
+        const nameW = showName ? rawNameW : 0
+        const maxW = c.w - (narrow ? 12 : 22) - nameW
+        const maxH = narrow ? 18 : 24
+        const sc = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight)
+        const iw = img.naturalWidth * sc
+        const ih = img.naturalHeight * sc
+        const total = iw + nameW
+        const ix = c.x - total / 2
+        ctx!.globalAlpha = a
+        ctx!.drawImage(img, ix, y + c.h / 2 - ih / 2, iw, ih)
+        ctx!.globalAlpha = 1
+        if (showName) {
+          ctx!.textAlign = 'left'
+          ctx!.textBaseline = 'middle'
+          ctx!.fillStyle = hexA('#0b1f17', a)
+          ctx!.fillText(sys.name!, ix + iw + 8, y + c.h / 2 + 1)
+        }
       })
 
-      // The MCP branch node sits at the halfway point; its label goes below it.
       if (!narrow) {
-        paintDot(mcpLayout.x, mcpLayout.y, sysR, mcpLayout.color, mcpA, true)
+        const r = 7
+        paintDot(mcpLayout.x, mcpLayout.y, r, mcpLayout.color, mcpA, true)
+        // Right-aligned under the dot so the label never runs off the edge.
+        ctx!.textAlign = 'right'
+        ctx!.textBaseline = 'alphabetic'
         ctx!.font = `600 15px ${FONT}`
         ctx!.fillStyle = hexA('#1f3f33', mcpA)
-        ctx!.fillText(mcpLayout.name, mcpLayout.x, mcpLayout.y + sysR + 26)
+        ctx!.fillText(mcpLayout.name, mcpLayout.x + r + 6, mcpLayout.y + r + 26)
       }
 
       const apex = apexPos
@@ -724,7 +776,7 @@ function hexA(hex: string, a: number) {
 }
 
 const CSS = `
-.hl-howitworks { position: relative; height: 360vh; background: #f5f4f1; color: #1f3f33; font-family: var(--hl-font), sans-serif; border-top: 1px solid rgba(31,63,51,0.16); border-bottom: 1px solid rgba(31,63,51,0.16); }
+.hl-howitworks { position: relative; height: 520vh; background: #f5f4f1; color: #1f3f33; font-family: var(--hl-font), sans-serif; border-top: 1px solid rgba(31,63,51,0.16); border-bottom: 1px solid rgba(31,63,51,0.16); }
 .hl-howitworks .hiw-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .hl-howitworks .hiw-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hl-howitworks .hiw-phone { position: absolute; left: 70%; top: 50%; transform: translate(-50%, -50%); height: min(78vh, 760px); aspect-ratio: 1080 / 1920; object-fit: contain; z-index: 2; pointer-events: none; opacity: 1; }
@@ -742,7 +794,7 @@ const CSS = `
 .hl-howitworks .hiw-dot.is-active { background: #59af8c; transform: scale(1.5); }
 .hl-howitworks .hiw-ghostnum { position: absolute; right: 5%; bottom: 2%; font-family: var(--hl-font), sans-serif; font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; font-size: 150px; line-height: 1; color: #1f3f33; opacity: 0.06; z-index: 1; pointer-events: none; user-select: none; }
 @media (max-width: 760px) {
-  .hl-howitworks .hiw-panel { width: 100%; max-width: none; justify-content: flex-start; padding-top: 13vh; background: linear-gradient(180deg, #f5f4f1 0%, #f5f4f1 48%, rgba(245,244,241,0.85) 72%, rgba(245,244,241,0) 100%); }
+  .hl-howitworks .hiw-panel { width: 100%; max-width: none; justify-content: flex-start; padding-top: 13vh; background: linear-gradient(180deg, #f5f4f1 0%, #f5f4f1 46%, rgba(245,244,241,0) 60%); }
   .hl-howitworks .hiw-ghostnum { font-size: 96px; }
 }
 @media (prefers-reduced-motion: reduce) {
