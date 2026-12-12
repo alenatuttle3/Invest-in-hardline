@@ -29,7 +29,7 @@ const VIDEO_LINE =
 // The bridge — carries the reader from the problem (the video) into the
 // solution (the how-it-works scene that follows).
 const BRIDGE_LEAD =
-  'Construction has spent decades digitizing paperwork. The conversations that drive the work are still largely invisible.'
+  'For decades, the most important decisions on a construction project have lived in the heads of the people building it.'
 const BRIDGE_EM = "That's where Hardline starts."
 
 const TRACTION_LEAD =
@@ -58,8 +58,14 @@ const TRACTION_STATS = [
 
 
 const WHYNOW_EYEBROW = 'Why now'
-const WHYNOW_QUOTE =
-  'Voice is becoming consensus as the interface of the jobsite. Hands are full, gloves are on, and the work never stops for a keyboard. The field was always going to talk. The technology finally listens.'
+const WHYNOW_PARAS = [
+  'Construction has always been a voice-first industry. Hands are full, gloves are on, and the work has never stopped for a keyboard.',
+  'While incumbents have spent decades digitizing paperwork, Hardline is going after the most valuable and overlooked dataset in construction. The conversations where work actually happens.',
+]
+const WHYNOW_PAYOFF = [
+  'The field has always managed projects through conversation.',
+  "We're making it official.",
+]
 
 const TEAM_EYEBROW = 'Why us'
 const TEAM_BACKERS =
@@ -212,8 +218,8 @@ export default function Story() {
       {/* 3 · How it works — full-bleed, scroll-driven scene */}
       <HowItWorks />
 
-      {/* 4 · Our moat is project memory — the self-feeding flywheel */}
-      <div className="mx-auto w-full max-w-[720px] px-6 pt-20 md:pt-28">
+      {/* 4 · Our moat — the self-feeding flywheel */}
+      <div className="mx-auto w-full max-w-[1296px] px-6 pt-20 md:pt-28">
         <ScrollAnimator>
           <MoatTeaser />
         </ScrollAnimator>
@@ -267,8 +273,16 @@ export default function Story() {
           <ScrollAnimator>
             <div className="hl-dark hl-dark-rich overflow-hidden rounded-[4px] px-8 py-12 text-center md:px-14 md:py-16">
               <p className="section-label">{WHYNOW_EYEBROW}</p>
-              <p className="mx-auto mt-5 max-w-xl text-xl font-semibold leading-relaxed text-[color:var(--hl-text)] md:text-2xl md:leading-relaxed">
-                {WHYNOW_QUOTE}
+              {WHYNOW_PARAS.map((para, i) => (
+                <p
+                  key={para}
+                  className={`mx-auto max-w-xl text-lg leading-relaxed text-[color:var(--hl-text)] md:text-xl md:leading-relaxed ${i === 0 ? 'mt-5' : 'mt-4'}`}
+                >
+                  {para}
+                </p>
+              ))}
+              <p className="mx-auto mt-8 max-w-xl text-xl font-semibold leading-snug text-[color:var(--hl-text)] md:text-[1.75rem] md:leading-[1.3]">
+                {WHYNOW_PAYOFF[0]} <span className="text-mint-400">{WHYNOW_PAYOFF[1]}</span>
               </p>
 
               <p className="mx-auto mt-8 max-w-md text-base leading-relaxed text-[color:var(--hl-text-muted)]">

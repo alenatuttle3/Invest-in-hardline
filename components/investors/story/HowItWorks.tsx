@@ -174,28 +174,29 @@ const TREE_LINKS = 1.3
 const DONE_T = ORG_START + ORG_DUR * 0.6 + TREE_LINKS + 0.4
 
 // Copy: edit freely. Each body is a list of paragraphs.
-const STEPS: { tag: string; title: string; body: string[] }[] = [
+const STEPS: { tag: string; title: string; body: string[]; close?: string }[] = [
   {
     tag: '01 / Capture',
-    title: 'The field already talks. We made it count.',
+    title: "The field already talks. That's our way in.",
     body: [
-      'Hardline captures the conversations that drive construction. Every phone call, meeting and site walk, using the devices the field already has in hand. No new habits. No data entry.',
+      'Hardline captures phone calls, meetings and site walks using the devices contractors already carry. No new habits. No data entry. Value from the first conversation.',
     ],
   },
   {
     tag: '02 / Intelligence',
     title: 'Every job, finally with a memory.',
     body: [
-      'Hardline connects conversations, people, issues and decisions across the entire project. The institutional knowledge that used to walk out the door when someone left now stays with the job.',
+      'Hardline connects conversations, people, decisions and commitments across a project, building a living record of what happened, why it happened and what still needs to happen.',
     ],
   },
   {
     tag: '03 / Autonomous project management',
-    title: 'The only path to autonomous project management starts with the conversations.',
+    title: 'From documenting work to running it.',
     body: [
-      'Hardline captures what traditional systems miss. How decisions are made, why they change and what happens next. Every decision we map teaches Hardline how to execute the next workflow.',
-      'Eventually, conversation is the interface. Hardline runs the project.',
+      'A scope change triggers a change order. A field question initiates an RFI. A missed commitment prompts a follow-up.',
+      'As Hardline learns how projects operate, it can take on more of the coordination itself.',
     ],
+    close: 'Eventually, conversation is the interface. Hardline runs the project.',
   },
 ]
 
@@ -1052,6 +1053,11 @@ export default function HowItWorks() {
                   {para}
                 </p>
               ))}
+              {s.close && (
+                <p className="hiw-body hiw-close">
+                  <span className="hl-mark">{s.close}</span>
+                </p>
+              )}
             </div>
           ))}
         </div>
@@ -1094,6 +1100,8 @@ const CSS = `
 .hl-howitworks .hiw-title.is-long { font-size: clamp(26px, 2.6vw, 38px); }
 .hl-howitworks .hiw-body { font-size: clamp(16px, 1.2vw, 19px); line-height: 1.6; color: #1f3f33; max-width: 40ch; margin: 0; }
 .hl-howitworks .hiw-body + .hiw-body { margin-top: 14px; }
+.hl-howitworks .hiw-close { font-weight: 600; color: #0b1f17; }
+.hl-howitworks .hiw-body + .hiw-close { margin-top: 20px; }
 .hl-howitworks .hiw-dots { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 14px; z-index: 4; }
 .hl-howitworks .hiw-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(31,63,51,0.18); transition: all .4s ease; }
 .hl-howitworks .hiw-dot.is-active { background: #59af8c; transform: scale(1.5); }

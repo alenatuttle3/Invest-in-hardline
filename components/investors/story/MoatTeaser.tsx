@@ -2,39 +2,45 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-/* Our moat is project memory. One named concept throughout: "project memory".
+/* Our moat: more capture, more automation.
    Scroll-driven flywheel: four nodes on a circle whose arcs draw in sequence.
-   On desktop the heading, copy and wheel pin together in one viewport while
-   the scroll drives the draw, then release and scroll off once the loop
-   closes. The four cards sit tight around the circle with their inner
-   corners inside it, and the circle is centered on the four of them. When the loop
-   completes, particles circulate continuously — the wheel feeds itself.
+   On desktop the copy and wheel pin together in one viewport while the
+   scroll drives the draw, then release and scroll off once the loop closes.
+   On wide screens the copy sits in a column beside the wheel, so the wheel
+   keeps its full size; below that the copy stacks above it. The four cards
+   sit tight around the circle with their inner corners inside it, and the
+   circle is centered on the four of them. When the loop completes, particles
+   circulate continuously: the wheel feeds itself.
    prefers-reduced-motion renders the completed loop with no particles. */
 
-const HEADING = 'Our moat is project memory'
-const SUB =
-  'Zero-friction capture of the conversations where construction projects actually get run, a dataset no one has ever had.'
+const EYEBROW = 'Our moat'
+const HEADING = 'The more work we capture, the more work we can automate.'
+const BODY = [
+  'Hardline is building a proprietary dataset of the conversations, decisions and commitments that drive construction.',
+  'Our model follows those decisions across phone calls, meetings, texts, emails and project management systems, learning the nuances of how decisions are made, how they evolve and how they translate into action.',
+]
+const CLOSING = 'Every decision we map brings us closer to autonomous project management.'
 
 const STEPS = [
   {
     n: '01',
-    title: 'Passive capture',
-    body: 'Every call, text and email captured at the source, with zero behavior change.',
+    title: 'Frictionless capture',
+    body: 'Capture work as it happens, without asking the field to change how it operates.',
   },
   {
     n: '02',
     title: 'Immediate value',
-    body: 'Solves a painful workflow on day one, so adoption is pulled by users, not pushed by management.',
+    body: 'Automate documentation and follow-ups from day one, driving organic adoption.',
   },
   {
     n: '03',
-    title: 'Connected context',
-    body: 'Maps every decision, commitment and dependency, linking calls, texts, email and the PM system into one living project memory.',
+    title: 'Proprietary intelligence',
+    body: 'Connect conversations to decisions, dependencies and real project outcomes.',
   },
   {
     n: '04',
-    title: 'Autonomous project management',
-    body: 'Project memory becomes the ground truth that trains AI to run the job end to end.',
+    title: 'Expanding automation',
+    body: 'Use that intelligence to automate increasingly complex workflows, delivering more value with every use.',
   },
 ]
 
@@ -51,10 +57,10 @@ const CORNERS = [
 // centered on the box. Each card's inner corner lands inside the circle and
 // its node sits just inside that corner. The stage scales down as a unit on
 // short viewports so the whole section always fits on one screen.
-const STAGE_W = 800
-const STAGE_H = 660
-const CARD_W = 320
-const CARD_H = 250
+const STAGE_W = 780
+const STAGE_H = 580
+const CARD_W = 310
+const CARD_H = 210
 const RING_INSET = 36 // how far the ring reaches past each card's inner corner
 
 const C = 220
@@ -77,6 +83,7 @@ const FULL_CIRCLE = `M ${C + R} ${C} A ${R} ${R} 0 1 1 ${C - R} ${C} A ${R} ${R}
 export default function MoatTeaser() {
   const ref = useRef<HTMLDivElement>(null)
   const headRef = useRef<HTMLDivElement>(null)
+  const stageColRef = useRef<HTMLDivElement>(null)
   const [p, setP] = useState(0)
   const [scale, setScale] = useState(1)
 
@@ -88,9 +95,13 @@ export default function MoatTeaser() {
     const onScroll = () => {
       const vh = window.innerHeight
       // Fit the stage under the heading within one viewport.
-      const headH = headRef.current?.offsetHeight ?? 0
+      // Wide screens: copy beside the wheel, so only the stage has to fit the
+      // height. Otherwise the copy stacks above and shares the viewport.
+      const sideBySide = window.innerWidth >= 1024
+      const headH = sideBySide ? 0 : headRef.current?.offsetHeight ?? 0
       const fitH = (vh - headH - 72) / STAGE_H
-      const fitW = (window.innerWidth - 48) / STAGE_W
+      const colW = stageColRef.current?.clientWidth ?? window.innerWidth - 48
+      const fitW = colW / STAGE_W
       setScale(Math.min(1, fitW, Math.max(0.6, fitH)))
       if (reduced) return
       const rect = el.getBoundingClientRect()
@@ -128,13 +139,21 @@ export default function MoatTeaser() {
 
   return (
     <section ref={ref} className="relative md:h-[220vh]">
-      <div className="md:sticky md:top-0 md:flex md:h-screen md:flex-col md:justify-center">
+      <div className="md:sticky md:top-0 md:flex md:h-screen md:flex-col md:justify-center lg:grid lg:grid-cols-[340px_minmax(0,1fr)] lg:items-center lg:gap-10 xl:grid-cols-[380px_minmax(0,1fr)] xl:gap-12">
         <div ref={headRef}>
-          <h2 className="hl-h2">{HEADING}</h2>
-          <p className="mt-5 max-w-2xl text-[19px] leading-relaxed text-[color:var(--hl-text)]">{SUB}</p>
+          <p className="section-label mb-4">{EYEBROW}</p>
+          <h2 className="hl-h2 lg:!text-[40px] lg:!leading-[1.08] xl:!text-[42px]">{HEADING}</h2>
+          {BODY.map(para => (
+            <p key={para} className="mt-5 max-w-2xl text-[17px] leading-relaxed lg:mt-4 lg:text-[16px] xl:mt-5 xl:text-[17px] text-[color:var(--hl-text)]">
+              {para}
+            </p>
+          ))}
+          <p className="mt-6 max-w-2xl text-[17px] font-semibold lg:text-[16px] xl:text-[17px] leading-relaxed text-deep-field">
+            <span className="hl-mark">{CLOSING}</span>
+          </p>
         </div>
 
-        <div className="mt-8 md:mt-10" style={{ ['--s' as string]: scale }}>
+        <div ref={stageColRef} className="min-w-0 mt-8 md:mt-10 lg:mt-0" style={{ ['--s' as string]: scale }}>
           <div
             className="relative md:left-1/2 md:-translate-x-1/2 md:h-[calc(var(--stage-h)*var(--s))] md:w-[calc(var(--stage-w)*var(--s))]"
             style={{ ['--stage-w' as string]: `${STAGE_W}px`, ['--stage-h' as string]: `${STAGE_H}px` }}
