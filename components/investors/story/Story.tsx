@@ -28,8 +28,9 @@ const VIDEO_LINE =
 
 // The bridge — carries the reader from the problem (the video) into the
 // solution (the how-it-works scene that follows).
-const BRIDGE_LEAD = "For decades, the source of truth on every jobsite was one person's head. "
-const BRIDGE_EM = 'Hardline is the first system that remembers.'
+const BRIDGE_LEAD =
+  'Construction has spent decades digitizing paperwork. The conversations that drive the work are still largely invisible.'
+const BRIDGE_EM = "That's where Hardline starts."
 
 const TRACTION_LEAD =
   "It lands the second the user turns Hardline on: phone calls don't need adoption — they already happen."
@@ -185,7 +186,9 @@ export default function Story() {
             <section className="text-center">
               <p className="mx-auto max-w-2xl text-2xl font-normal leading-snug tracking-[-0.02em] text-deep-field md:text-[1.75rem] md:leading-[1.3]">
                 {BRIDGE_LEAD}
-                <span className="hl-mark">{BRIDGE_EM}</span>
+                <span className="mt-6 block">
+                  <span className="hl-mark">{BRIDGE_EM}</span>
+                </span>
               </p>
               <div className="mt-10 flex justify-center" aria-hidden="true">
                 <svg
