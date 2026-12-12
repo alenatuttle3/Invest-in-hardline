@@ -11,6 +11,9 @@ import VideoPlayer from '@/components/investors/story/VideoPlayer'
 import HowItWorks from '@/components/investors/story/HowItWorks'
 import MoatFlywheel from '@/components/investors/story/MoatFlywheel'
 import TeamPhoto from '@/components/investors/story/TeamPhoto'
+import Ecosystem from '@/components/investors/story/Ecosystem'
+import MoatStats from '@/components/investors/story/MoatStats'
+import Autonomy from '@/components/investors/story/Autonomy'
 
 // Set by the /investors/book route before it redirects here, so the booking
 // pop-up opens over the (dimmed) story rather than a blank page.
@@ -203,8 +206,20 @@ export default function Story() {
       {/* 3 · How it works — full-bleed, scroll-driven scene */}
       <HowItWorks />
 
+      {/* 3b · Where Hardline fits — wider than the reading column */}
+      <div className="mx-auto w-full max-w-[1040px] px-6 pt-20 md:pt-28">
+        <ScrollAnimator>
+          <Ecosystem />
+        </ScrollAnimator>
+      </div>
+
       <div className="mx-auto w-full max-w-[720px] px-6">
-        <div className="space-y-20 py-20 md:space-y-28 md:py-28">
+        <div className="space-y-20 pb-20 pt-20 md:space-y-28 md:pb-28 md:pt-28">
+          {/* 3c · Our moat is data */}
+          <ScrollAnimator>
+            <MoatStats />
+          </ScrollAnimator>
+
           {/* 4 · Why this compounds — the moat, as a self-feeding flywheel */}
           <ScrollAnimator>
             <section>
@@ -214,6 +229,14 @@ export default function Story() {
               <MoatFlywheel />
             </section>
           </ScrollAnimator>
+        </div>
+      </div>
+
+      {/* 4b · The vision — full-bleed Deep Field band */}
+      <Autonomy />
+
+      <div className="mx-auto w-full max-w-[720px] px-6">
+        <div className="space-y-20 py-20 md:space-y-28 md:py-28">
 
           {/* 5 · Traction — hidden
           <ScrollAnimator>

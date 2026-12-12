@@ -31,15 +31,17 @@ type NodeDef = {
   color?: string
 }
 
-// Brand palette (Field Record greens) so the map reads as part of the
-// paper-and-forest system used across the site.
+// Brand palette, matching hardlineapp.com and the seed deck: Forest for the
+// job's structure, Mint for issues and decisions, Clay for the artifacts
+// Hardline authors (the same clay as the workflow chips in the deck). Flat
+// dots, no glow.
 const CAT_COLOR: Record<Cat, string> = {
   project: '#1f3f33',
   phase: '#2a5243',
   person: '#7e908c',
   issue: '#59af8c',
   decision: '#6fc49f',
-  workflow: '#59af8c',
+  workflow: '#a85e42',
 }
 const CAT_RANK: Record<Cat, number> = {
   project: 6,
@@ -54,8 +56,8 @@ const CAT_RANK: Record<Cat, number> = {
 // carries the system of record it flows into. They live in the map in stage 2,
 // then migrate into the stage-3 hierarchy.
 const NODES: NodeDef[] = [
-  { id: 'proj_a', cat: 'project', imp: 3, x: 30, y: 18, label: 'Tower A — 22F' },
-  { id: 'proj_b', cat: 'project', imp: 3, x: 70, y: 25, label: 'Parking Structure' },
+  { id: 'proj_a', cat: 'project', imp: 3, x: 30, y: 18, label: 'Tower A, 22F' },
+  { id: 'proj_b', cat: 'project', imp: 3, x: 70, y: 22, label: 'Parking Structure' },
   { id: 'proj_c', cat: 'project', imp: 2, x: 50, y: 82, label: 'Lobby Renovation' },
   { id: 'foundation', cat: 'phase', imp: 2, x: 14, y: 30, label: 'Foundation' },
   { id: 'steel', cat: 'phase', imp: 2, x: 42, y: 10, label: 'Structural Steel' },
@@ -63,25 +65,25 @@ const NODES: NodeDef[] = [
   { id: 'envelope', cat: 'phase', imp: 1, x: 90, y: 38, label: 'Building Envelope' },
   { id: 'finishes', cat: 'phase', imp: 1, x: 82, y: 62, label: 'Finishes' },
   { id: 'closeout', cat: 'phase', imp: 1, x: 38, y: 90, label: 'Closeout' },
-  { id: 'foreman', cat: 'person', imp: 2, x: 12, y: 52, label: 'Mike — Foreman' },
+  { id: 'foreman', cat: 'person', imp: 2, x: 12, y: 52, label: 'Mike, foreman' },
   { id: 'elec', cat: 'person', imp: 2, x: 88, y: 50, label: 'Allied Electric' },
   { id: 'plumb', cat: 'person', imp: 2, x: 86, y: 74, label: 'Visco Plumbing' },
   { id: 'owner', cat: 'person', imp: 2, x: 16, y: 70, label: 'Owner Rep' },
   { id: 'inspector', cat: 'person', imp: 1, x: 32, y: 72, label: 'City Inspector' },
   { id: 'iss_steel', cat: 'issue', imp: 2, x: 44, y: 28, label: 'Steel delivery delay' },
-  { id: 'iss_mep', cat: 'issue', imp: 2, x: 72, y: 42, label: 'MEP coord. gap' },
-  { id: 'iss_permit', cat: 'issue', imp: 2, x: 28, y: 55, label: 'Permit hold — Lvl 8' },
-  { id: 'iss_crack', cat: 'issue', imp: 1, x: 20, y: 82, label: 'Slab crack — Grid C4' },
+  { id: 'iss_mep', cat: 'issue', imp: 2, x: 76, y: 44, label: 'MEP coord. gap' },
+  { id: 'iss_permit', cat: 'issue', imp: 2, x: 30, y: 61, label: 'Permit hold, Lvl 8' },
+  { id: 'iss_crack', cat: 'issue', imp: 1, x: 20, y: 82, label: 'Slab crack, Grid C4' },
   { id: 'dec_pour', cat: 'decision', imp: 2, x: 36, y: 42, label: 'Pour date: Tue 7am' },
   { id: 'dec_sub', cat: 'decision', imp: 1, x: 60, y: 70, label: 'Sub swap approved' },
   { id: 'dec_rfi', cat: 'decision', imp: 2, x: 60, y: 18, label: 'RFI #47 resolved' },
-  { id: 'wf_rfi', cat: 'workflow', dest: 'procore', color: '#59af8c', imp: 3, x: 54, y: 38, label: 'RFI' },
-  { id: 'wf_log', cat: 'workflow', dest: 'procore', color: '#59af8c', imp: 2, x: 34, y: 32, label: 'Daily Report' },
-  { id: 'wf_draw', cat: 'workflow', dest: 'acc', color: '#3c574e', imp: 2, x: 68, y: 30, label: 'Drawing Rev' },
-  { id: 'wf_insp', cat: 'workflow', dest: 'fieldwire', color: '#1f3f33', imp: 2, x: 58, y: 86, label: 'Inspection' },
-  { id: 'wf_punch', cat: 'workflow', dest: 'fieldwire', color: '#1f3f33', imp: 2, x: 42, y: 74, label: 'Safety Report' },
-  { id: 'wf_model', cat: 'workflow', dest: 'constructable', color: '#7e908c', imp: 2, x: 76, y: 52, label: 'Submittal' },
-  { id: 'wf_task', cat: 'workflow', dest: 'jobtread', color: '#6fc49f', imp: 2, x: 46, y: 58, label: 'Change Order' },
+  { id: 'wf_rfi', cat: 'workflow', dest: 'procore', imp: 3, x: 52, y: 42, label: 'RFI' },
+  { id: 'wf_log', cat: 'workflow', dest: 'procore', imp: 2, x: 28, y: 37, label: 'Daily Report' },
+  { id: 'wf_draw', cat: 'workflow', dest: 'acc', imp: 2, x: 64, y: 34, label: 'Drawing Rev' },
+  { id: 'wf_insp', cat: 'workflow', dest: 'fieldwire', imp: 2, x: 66, y: 91, label: 'Inspection' },
+  { id: 'wf_punch', cat: 'workflow', dest: 'fieldwire', imp: 2, x: 42, y: 74, label: 'Safety Report' },
+  { id: 'wf_model', cat: 'workflow', dest: 'constructable', imp: 2, x: 70, y: 57, label: 'Submittal' },
+  { id: 'wf_task', cat: 'workflow', dest: 'jobtread', imp: 2, x: 46, y: 58, label: 'Change Order' },
 ]
 
 const EDGES: [string, string][] = [
@@ -106,15 +108,15 @@ const EDGES: [string, string][] = [
 // chat cluster you can pull custom outputs from.
 type SystemDef = { key: string; name: string; color: string }
 const SYSTEMS: SystemDef[] = [
-  { key: 'procore', name: 'Procore', color: '#59af8c' },
-  { key: 'acc', name: 'Autodesk ACC', color: '#3c574e' },
+  { key: 'procore', name: 'Procore', color: '#1f3f33' },
+  { key: 'acc', name: 'Autodesk ACC', color: '#1f3f33' },
   { key: 'fieldwire', name: 'Fieldwire', color: '#1f3f33' },
-  { key: 'constructable', name: 'Constructable', color: '#7e908c' },
-  { key: 'jobtread', name: 'JobTread', color: '#6fc49f' },
+  { key: 'constructable', name: 'Constructable', color: '#1f3f33' },
+  { key: 'jobtread', name: 'JobTread', color: '#1f3f33' },
 ]
 // Hardline's own MCP endpoint — a branch that only drops halfway (it's the
 // source, not a downstream tool), so anything can pull the same context.
-const MCP = { name: 'Hardline MCP', color: '#59af8c' }
+const MCP = { name: 'Hardline MCP', color: '#1f3f33' }
 
 const STEPS = [
   {
@@ -211,10 +213,12 @@ export default function HowItWorks() {
       apexR = narrow ? 10 : 13
 
       for (const n of nodes) {
-        n.tx = W * 0.02 + (n.def.x / 100) * W * 0.96
-        n.ty = H * 0.02 + (n.def.y / 100) * H * 0.96
-        n.sx = (0.38 + rng(n.seed * 12.9898) * (0.9 - 0.38)) * W
-        n.sy = (0.08 + rng(n.seed * 78.233 + 1) * (0.92 - 0.08)) * H
+        // The copy panel covers the left ~45% on desktop and the top half on
+        // mobile, so the map lives in the space beside or below it.
+        n.tx = narrow ? W * 0.06 + (n.def.x / 100) * W * 0.88 : W * 0.46 + (n.def.x / 100) * W * 0.5
+        n.ty = narrow ? H * 0.5 + (n.def.y / 100) * H * 0.44 : H * 0.07 + (n.def.y / 100) * H * 0.86
+        n.sx = narrow ? (0.08 + rng(n.seed * 12.9898) * 0.84) * W : (0.48 + rng(n.seed * 12.9898) * 0.46) * W
+        n.sy = narrow ? (0.5 + rng(n.seed * 78.233 + 1) * 0.42) * H : (0.1 + rng(n.seed * 78.233 + 1) * 0.8) * H
       }
 
       computeHierarchy()
@@ -257,7 +261,7 @@ export default function HowItWorks() {
           if (!pos) return
           arr.forEach((n, j) => {
             n.hx = pos.x
-            n.hy = midY - j * 40
+            n.hy = midY - j * 56
             n.destX = pos.x
             n.destY = pos.y
           })
@@ -376,7 +380,8 @@ export default function HowItWorks() {
     }
 
     function drawHalos(strength: number) {
-      if (strength <= 0.01) return
+      // Field Record is flat: no category glow behind the map.
+      if (strength >= 0) return
       const cats: Cat[] = ['project', 'phase', 'person', 'issue', 'decision', 'workflow']
       ctx!.save()
       for (const c of cats) {
@@ -470,14 +475,14 @@ export default function HowItWorks() {
 
       nodes.forEach(n => {
         if (n.def.cat !== 'workflow') return
-        drawLink(apex.x, apex.y, n.px, n.py, '#59af8c', 0.5 * upA, 1.5, upDrawT) // up to Hardline
+        drawLink(apex.x, apex.y, n.px, n.py, '#1f3f33', 0.4 * upA, 1.2, upDrawT) // up to Hardline
         drawLink(n.px, n.py, n.destX, n.destY, n.color, 0.34 * downA, 1, downDrawT) // down to system
       })
       if (!narrow) {
         // MCP branch: from the apex straight down to the halfway node.
         drawLink(apex.x, apex.y, mcpLayout.x, mcpLayout.y, MCP.color, 0.5 * mcpA, 1.6, upDrawT)
       } else {
-        sysLayout.forEach(s => drawLink(apex.x, apex.y, s.x, s.y, '#59af8c', 0.5 * mcpA, 1.8, downDrawT))
+        sysLayout.forEach(s => drawLink(apex.x, apex.y, s.x, s.y, '#1f3f33', 0.4 * mcpA, 1.2, downDrawT))
       }
 
       // Particles stream downward from the apex — Hardline powering the stack.
@@ -488,7 +493,7 @@ export default function HowItWorks() {
           const t = ((animT * 0.35 + si * 0.14) % 1) * upDrawT
           const x = bez(apex.x, apex.x, n.px, n.px, t)
           const y = bez(apex.y, my, my, n.py, t)
-          ctx!.fillStyle = hexA('#59af8c', 0.75 * upA)
+          ctx!.fillStyle = hexA('#a85e42', 0.9 * upA)
           ctx!.beginPath()
           ctx!.arc(x, y, 1.8, 0, Math.PI * 2)
           ctx!.fill()
@@ -563,17 +568,18 @@ export default function HowItWorks() {
 
     function paintDot(x: number, y: number, r: number, color: string, a: number, ring: boolean) {
       if (a <= 0.02) return
-      const g = ctx!.createRadialGradient(x, y, 0, x, y, r * 4)
-      g.addColorStop(0, hexA(color, 0.5 * a))
-      g.addColorStop(1, hexA(color, 0))
-      ctx!.fillStyle = g
-      ctx!.fillRect(x - r * 4, y - r * 4, r * 8, r * 8)
+      // Flat dot on a paper knockout, so edges stop short of it instead of
+      // running through a glow.
+      ctx!.fillStyle = hexA('#f5f4f1', a)
+      ctx!.beginPath()
+      ctx!.arc(x, y, r + (ring ? 5 : 2.5), 0, Math.PI * 2)
+      ctx!.fill()
       ctx!.fillStyle = hexA(color, a)
       ctx!.beginPath()
       ctx!.arc(x, y, r, 0, Math.PI * 2)
       ctx!.fill()
       if (ring) {
-        ctx!.strokeStyle = hexA('#1f3f33', 0.4 * a)
+        ctx!.strokeStyle = hexA(color, 0.55 * a)
         ctx!.lineWidth = 1
         ctx!.beginPath()
         ctx!.arc(x, y, r + 3, 0, Math.PI * 2)
@@ -584,11 +590,10 @@ export default function HowItWorks() {
     function paintApex(x: number, y: number, r: number, a: number) {
       if (a <= 0.02) return
       const rr = r * (reduced ? 1 : 1 + 0.05 * Math.sin(animT * 2))
-      const g = ctx!.createRadialGradient(x, y, 0, x, y, rr * 5)
-      g.addColorStop(0, hexA('#59af8c', 0.55 * a))
-      g.addColorStop(1, hexA('#59af8c', 0))
-      ctx!.fillStyle = g
-      ctx!.fillRect(x - rr * 5, y - rr * 5, rr * 10, rr * 10)
+      ctx!.fillStyle = hexA('#f5f4f1', a)
+      ctx!.beginPath()
+      ctx!.arc(x, y, rr + 7, 0, Math.PI * 2)
+      ctx!.fill()
       ctx!.fillStyle = hexA('#59af8c', a)
       ctx!.beginPath()
       ctx!.arc(x, y, rr, 0, Math.PI * 2)
@@ -612,7 +617,10 @@ export default function HowItWorks() {
       nodes.forEach((n, i) => {
         const el = labelEls[i]
         if (!el) return
-        el.style.opacity = (reveal * alphas[i]).toFixed(3)
+        // Only the nodes that carry the story are named; minor ones stay as
+        // dots so the labels never pile up.
+        const named = narrow ? n.def.cat === 'workflow' || n.def.imp === 3 : n.def.imp >= 2
+        el.style.opacity = named ? (reveal * alphas[i]).toFixed(3) : '0'
         el.style.transform = `translate(${n.px.toFixed(1)}px, ${(n.py - n.r - 24).toFixed(1)}px) translateX(-50%)`
       })
     }
@@ -703,9 +711,6 @@ export default function HowItWorks() {
           ))}
         </div>
 
-        <div className="hiw-ghostnum" aria-hidden="true">
-          01
-        </div>
       </div>
     </section>
   )
@@ -726,7 +731,7 @@ const CSS = `
 .hl-howitworks .hiw-phone { position: absolute; left: 70%; top: 50%; transform: translate(-50%, -50%); height: min(78vh, 760px); aspect-ratio: 1080 / 1920; background-image: url("/investors/hardline-call.gif"); background-repeat: no-repeat; background-position: center; background-size: contain; z-index: 2; pointer-events: none; opacity: 1; }
 @media (max-width: 760px) { .hl-howitworks .hiw-phone { left: 50%; height: min(62vh, 560px); } }
 .hl-howitworks .hiw-labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-.hl-howitworks .hiw-nodelabel { position: absolute; top: 0; left: 0; white-space: nowrap; font-size: 15px; font-weight: 500; line-height: 16px; color: #3c574e; opacity: 0; pointer-events: auto; will-change: transform, opacity; }
+.hl-howitworks .hiw-nodelabel { position: absolute; top: 0; left: 0; white-space: nowrap; font-size: 15px; font-weight: 500; line-height: 16px; color: #1f3f33; opacity: 0; pointer-events: auto; will-change: transform, opacity; }
 .hl-howitworks .hiw-panel { position: absolute; left: 0; top: 0; bottom: 0; width: 46%; max-width: 620px; padding: 0 clamp(28px, 5vw, 72px) 0 clamp(56px, 9vw, 140px); display: flex; flex-direction: column; justify-content: center; z-index: 3; pointer-events: none; background: linear-gradient(90deg, #f5f4f1 0%, #f5f4f1 62%, rgba(245,244,241,0.9) 80%, rgba(245,244,241,0) 100%); }
 .hl-howitworks .hiw-step { position: absolute; left: clamp(56px, 9vw, 140px); right: clamp(28px, 5vw, 72px); opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; pointer-events: none; }
 .hl-howitworks .hiw-step.is-active { opacity: 1; transform: none; pointer-events: auto; }

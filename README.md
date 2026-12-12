@@ -38,6 +38,10 @@ one hardlineapp.com ships:
   mark, accents on dark. Never small text on light. Forest is the booking CTA.
 - **Montserrat only**, self-hosted (`app/fonts/Montserrat-Variable.woff2`, via
   `next/font/local`). Size-led headings at weight 400; nothing below 15px.
+- **Drafting motifs**, used sparingly: the hatched frame with a solid plate
+  inset (`.hl-hatch` + `.hl-plate`) and the pencil underline (`<Pencil>` in
+  `components/Pencil.tsx`), the same ones on hardlineapp.com and in the seed
+  deck. Clay carries numbers and the artifacts Hardline authors.
 - Tokens and the component classes (`.btn-*`, `.card`, `.hl-input`, `.hl-mark`,
   `.section-container` rails, `.hl-section` rhythm) live in `styles/globals.css`;
   the palette, radii and 15px type floor live in `tailwind.config.js`.

@@ -581,3 +581,59 @@ body {
   border: 3px solid var(--hl-base);
   cursor: pointer;
 }
+
+/* ==========================================================================
+   Drafting motifs shared with hardlineapp.com and the seed deck:
+   the hatched frame with a solid plate inset, and the pencil underline.
+   Use them in a few places, not everywhere.
+   ========================================================================== */
+
+/* Hatched frame: 45 degrees, 1px, 6px pitch. Put a .hl-plate inside it. */
+.hl-hatch {
+  padding: 10px;
+  border: 1px solid var(--rule-warm);
+  border-radius: 4px;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(31, 63, 51, 0.1) 0 1px,
+    transparent 1px,
+    transparent 6px
+  );
+}
+.hl-hatch-dark {
+  border-color: var(--rule-dark);
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.22) 0 1px,
+    transparent 1px,
+    transparent 6px
+  );
+}
+.hl-plate {
+  background: var(--paper);
+  border: 1px solid var(--rule-warm);
+  border-radius: 4px;
+}
+
+/* Pencil underline: a doubled, slightly wobbly stroke that draws in once. */
+.hl-pencil {
+  white-space: nowrap;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8C45 4 85 10 135 7S225 4 297 8' fill='none' stroke='%23A85E42' stroke-width='3' stroke-linecap='round' opacity='0.85'/%3E%3Cpath d='M6 9.5C60 6.5 110 11 160 8.5S240 6.5 294 9.5' fill='none' stroke='%23A85E42' stroke-width='1.4' stroke-linecap='round' opacity='0.45'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 0.34em;
+  padding-bottom: 0.18em;
+  transition: background-size 700ms var(--hl-ease) 300ms;
+}
+.hl-pencil-on {
+  background-size: 100% 0.34em;
+}
+.hl-pencil-mint {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 12' preserveAspectRatio='none'%3E%3Cpath d='M3 8C45 4 85 10 135 7S225 4 297 8' fill='none' stroke='%236FC49F' stroke-width='3' stroke-linecap='round' opacity='0.9'/%3E%3Cpath d='M6 9.5C60 6.5 110 11 160 8.5S240 6.5 294 9.5' fill='none' stroke='%236FC49F' stroke-width='1.4' stroke-linecap='round' opacity='0.5'/%3E%3C/svg%3E");
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-pencil {
+    transition: none;
+    background-size: 100% 0.34em;
+  }
+}
