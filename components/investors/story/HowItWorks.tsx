@@ -191,7 +191,7 @@ const STEPS: { tag: string; title: string; body: string[] }[] = [
   },
   {
     tag: '03 / Autonomous project management',
-    title: 'The only path to autonomy starts in the field.',
+    title: 'The only path to autonomous project management starts with the conversations.',
     body: [
       'Hardline captures what traditional systems miss. How decisions are made, why they change and what happens next. Every decision we map teaches Hardline how to execute the next workflow.',
       'Eventually, conversation is the interface. Hardline runs the project.',
@@ -1045,7 +1045,8 @@ export default function HowItWorks() {
           {STEPS.map((s, i) => (
             <div key={s.tag} className={`hiw-step${i === 0 ? ' is-active' : ''}`}>
               <p className="hiw-tag">{s.tag}</p>
-              <h2 className="hiw-title">{s.title}</h2>
+              {/* Long headlines step down a size so the copy keeps clear of the map. */}
+              <h2 className={`hiw-title${s.title.length > 60 ? ' is-long' : ''}`}>{s.title}</h2>
               {s.body.map((para, j) => (
                 <p key={j} className="hiw-body">
                   {para}
@@ -1090,6 +1091,7 @@ const CSS = `
 .hl-howitworks .hiw-step.is-active { opacity: 1; transform: none; pointer-events: auto; }
 .hl-howitworks .hiw-tag { font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: #7e908c; font-weight: 500; font-variant-numeric: tabular-nums; margin: 0 0 18px; }
 .hl-howitworks .hiw-title { font-family: var(--hl-font), sans-serif; font-weight: 400; letter-spacing: -0.025em; font-size: clamp(28px, 3.3vw, 46px); line-height: 1.08; margin: 0 0 18px; color: #0b1f17; text-wrap: pretty; }
+.hl-howitworks .hiw-title.is-long { font-size: clamp(26px, 2.6vw, 38px); }
 .hl-howitworks .hiw-body { font-size: clamp(16px, 1.2vw, 19px); line-height: 1.6; color: #1f3f33; max-width: 40ch; margin: 0; }
 .hl-howitworks .hiw-body + .hiw-body { margin-top: 14px; }
 .hl-howitworks .hiw-dots { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 14px; z-index: 4; }
@@ -1100,6 +1102,9 @@ const CSS = `
 @media (max-width: 760px) {
   .hl-howitworks .hiw-panel { width: 100%; max-width: none; justify-content: flex-start; padding-top: 10vh; background: linear-gradient(180deg, #f5f4f1 0%, #f5f4f1 46%, rgba(245,244,241,0) 60%); }
   .hl-howitworks .hiw-ghostnum { font-size: 96px; }
+  .hl-howitworks .hiw-title.is-long { font-size: 24px; margin-bottom: 14px; }
+  .hl-howitworks .hiw-step .hiw-title.is-long ~ .hiw-body { font-size: 15px; line-height: 1.5; }
+  .hl-howitworks .hiw-title.is-long ~ .hiw-body + .hiw-body { margin-top: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hl-howitworks .hiw-step, .hl-howitworks .hiw-dot { transition: none; }
