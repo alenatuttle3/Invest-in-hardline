@@ -24,7 +24,7 @@ const MARKER = 'Stage 2 of 3 · The Story'
 const READ_TIME = '~4 min'
 
 const VIDEO_EYEBROW = 'The origin'
-const VIDEO_HEADING = 'One phone call. A two inch scope change. $100,000 gone.'
+const VIDEO_HEADING = 'One phone call. A two inch scope change. $150,000 gone.'
 const VIDEO_LINE =
   'The field runs on physical presence, visual judgment, and 70 phone calls a day. Not one of those conversations has ever been captured.'
 
