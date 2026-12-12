@@ -6,16 +6,31 @@
 const HEADING = 'Hardline is the source for the full tech stack'
 const SUB = 'Conversations start the workflows. The workflows fill the systems your team already runs.'
 
-const SYSTEMS = [
-  'Procore',
-  'Autodesk',
-  'Fieldwire',
-  'Buildertrend',
-  'Sage',
-  'Oracle',
-  'Microsoft Project',
-  'Power BI',
+// Logos come from the seed deck's tech-stack slide. `h` is the display height
+// in px, tuned so wordmarks and icon-only marks read at a similar weight.
+type Logo = { name: string; src: string; w: number; h: number; dark?: boolean }
+
+const SYSTEMS: Logo[] = [
+  { name: 'Fieldwire by Hilti', src: '/investors/logos/fieldwire.png', w: 328, h: 46 },
+  { name: 'Procore', src: '/investors/logos/procore.png', w: 245, h: 32 },
+  { name: 'Autodesk', src: '/investors/logos/autodesk.png', w: 63, h: 43 },
+  { name: 'Buildertrend', src: '/investors/logos/buildertrend.png', w: 247, h: 55 },
+  { name: 'Sage', src: '/investors/logos/sage.png', w: 138, h: 55 },
+  { name: 'Oracle', src: '/investors/logos/oracle.png', w: 203, h: 29 },
+  { name: 'Microsoft Project', src: '/investors/logos/microsoft-project.png', w: 59, h: 55 },
+  { name: 'Power BI', src: '/investors/logos/power-bi.png', w: 40, h: 55 },
 ]
+
+const SYSTEM_HEIGHT: Record<string, number> = {
+  'Fieldwire by Hilti': 26,
+  Procore: 20,
+  Autodesk: 26,
+  Buildertrend: 30,
+  Sage: 30,
+  Oracle: 17,
+  'Microsoft Project': 32,
+  'Power BI': 32,
+}
 
 const WORKFLOWS = [
   'Daily reports',
@@ -27,7 +42,11 @@ const WORKFLOWS = [
   'Risk and legal',
 ]
 
-const REALITY_CAPTURE = ['OpenSpace', 'Buildots', 'DroneDeploy']
+const REALITY_CAPTURE: Logo[] = [
+  { name: 'OpenSpace', src: '/investors/logos/openspace.png', w: 800, h: 187 },
+  { name: 'Buildots', src: '/investors/logos/buildots.png', w: 800, h: 332, dark: true },
+  { name: 'DroneDeploy', src: '/investors/logos/dronedeploy.png', w: 800, h: 179 },
+]
 
 function LayerLabel({ children }: { children: React.ReactNode }) {
   return (
@@ -57,10 +76,18 @@ export default function Ecosystem() {
         {/* Systems of record */}
         <div className="flex flex-col gap-4 rounded-[4px] border border-[color:var(--rule-warm)] bg-white p-6 md:flex-row md:items-center md:gap-8">
           <LayerLabel>Systems of record</LayerLabel>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">
-            {SYSTEMS.map(s => (
-              <li key={s} className="text-[17px] font-semibold text-deep-field">
-                {s}
+          <ul className="grid flex-1 grid-cols-2 items-center gap-x-8 gap-y-6 sm:grid-cols-4">
+            {SYSTEMS.map(l => (
+              <li key={l.name} className="flex items-center" title={l.name}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={l.src}
+                  alt={l.name}
+                  width={l.w}
+                  height={l.h}
+                  loading="lazy"
+                  style={{ height: SYSTEM_HEIGHT[l.name], width: 'auto' }}
+                />
               </li>
             ))}
           </ul>
@@ -102,7 +129,27 @@ export default function Ecosystem() {
             <div className="rounded-[4px] border border-[color:var(--rule-warm)] bg-concrete p-6">
               <p className="text-[21px] font-semibold leading-snug text-deep-field">Reality capture</p>
               <p className="mt-1 text-[17px] leading-snug text-deep-field">What was built.</p>
-              <p className="mt-3 text-[15px] font-medium text-forest">{REALITY_CAPTURE.join(' · ')}</p>
+              <ul className="mt-4 grid grid-cols-3 gap-2">
+                {REALITY_CAPTURE.map(l => (
+                  <li
+                    key={l.name}
+                    title={l.name}
+                    className={`flex h-12 items-center justify-center rounded-[4px] px-3 ${
+                      l.dark ? 'bg-[#191e2a]' : 'border border-[color:var(--rule-warm)] bg-white'
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={l.src}
+                      alt={l.name}
+                      width={l.w}
+                      height={l.h}
+                      loading="lazy"
+                      className="h-auto max-h-7 w-full object-contain"
+                    />
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>

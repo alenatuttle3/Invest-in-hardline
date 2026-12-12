@@ -14,6 +14,8 @@ import TeamPhoto from '@/components/investors/story/TeamPhoto'
 import Ecosystem from '@/components/investors/story/Ecosystem'
 import MoatStats from '@/components/investors/story/MoatStats'
 import Autonomy from '@/components/investors/story/Autonomy'
+import DecisionData from '@/components/investors/story/DecisionData'
+import Traction from '@/components/investors/story/Traction'
 
 // Set by the /investors/book route before it redirects here, so the booking
 // pop-up opens over the (dimmed) story rather than a blank page.
@@ -176,7 +178,14 @@ export default function Story() {
               </div>
             </section>
           </ScrollAnimator>
+        </div>
+      </div>
 
+      {/* 1b · The problem in data — full-bleed Deep Field band */}
+      <DecisionData />
+
+      <div className="mx-auto w-full max-w-[720px] px-6 py-20 md:py-28">
+        <div className="space-y-20 md:space-y-28">
           {/* 2 · The bridge — problem video → solution scene */}
           <ScrollAnimator>
             <section className="text-center">
@@ -234,6 +243,13 @@ export default function Story() {
 
       {/* 4b · The vision — full-bleed Deep Field band */}
       <Autonomy />
+
+      {/* 4c · Traction — wider than the reading column */}
+      <div className="mx-auto w-full max-w-[1040px] px-6 pt-20 md:pt-28">
+        <ScrollAnimator>
+          <Traction />
+        </ScrollAnimator>
+      </div>
 
       <div className="mx-auto w-full max-w-[720px] px-6">
         <div className="space-y-20 py-20 md:space-y-28 md:py-28">
