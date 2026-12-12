@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import { Mic, Network, Workflow, Zap, type LucideIcon } from 'lucide-react'
 
 /* Our moat: more capture, more automation.
    Scroll-driven flywheel: four nodes on a circle whose arcs draw in sequence.
@@ -21,24 +22,28 @@ const BODY = [
 ]
 const CLOSING = 'Every decision we map brings us closer to autonomous project management.'
 
-const STEPS = [
+const STEPS: { n: string; title: string; body: string; Icon: LucideIcon }[] = [
   {
     n: '01',
+    Icon: Mic,
     title: 'Frictionless capture',
     body: 'Capture work as it happens, without asking the field to change how it operates.',
   },
   {
     n: '02',
+    Icon: Zap,
     title: 'Immediate value',
     body: 'Automate documentation and follow-ups from day one, driving organic adoption.',
   },
   {
     n: '03',
+    Icon: Network,
     title: 'Proprietary intelligence',
     body: 'Connect conversations to decisions, dependencies and real project outcomes.',
   },
   {
     n: '04',
+    Icon: Workflow,
     title: 'Expanding automation',
     body: 'Use that intelligence to automate increasingly complex workflows, delivering more value with every use.',
   },
@@ -58,9 +63,9 @@ const CORNERS = [
 // its node sits just inside that corner. The stage scales down as a unit on
 // short viewports so the whole section always fits on one screen.
 const STAGE_W = 780
-const STAGE_H = 580
+const STAGE_H = 604
 const CARD_W = 310
-const CARD_H = 210
+const CARD_H = 222
 const RING_INSET = 36 // how far the ring reaches past each card's inner corner
 
 const C = 220
@@ -180,7 +185,19 @@ export default function MoatTeaser() {
                         transition: 'opacity .4s ease, background-color .4s ease, border-color .4s ease',
                       }}
                     >
-                      <p className="hl-mono text-xs font-medium text-hardline-300">{s.n}</p>
+                      <div className="flex items-center gap-3">
+                        <span
+                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border transition-colors duration-[400ms]"
+                          style={{
+                            borderColor: on ? 'var(--hl-mint)' : 'var(--hl-hairline)',
+                            color: on ? '#3f9a76' : '#7e908c',
+                          }}
+                          aria-hidden="true"
+                        >
+                          <s.Icon className="h-4 w-4" strokeWidth={1.8} />
+                        </span>
+                        <p className="hl-mono text-xs font-medium text-hardline-300">{s.n}</p>
+                      </div>
                       <p className="mt-1.5 text-base font-semibold text-deep-field">{s.title}</p>
                       <p className="mt-1 text-sm leading-relaxed text-[color:var(--hl-text)]">{s.body}</p>
                     </div>

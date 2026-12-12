@@ -23,8 +23,9 @@ const READ_TIME = '~4 min'
 
 const VIDEO_EYEBROW = 'The origin'
 const VIDEO_HEADING = 'One phone call. A two inch scope change. $150,000 gone.'
-const VIDEO_LINE =
-  'The field runs on physical presence, visual judgment, and 70 phone calls a day. Not one of those conversations has ever been captured.'
+// The punchline, under the video: the setup, then the line that lands.
+const VIDEO_LINE = 'The field runs on physical presence, visual judgment, and 70 phone calls a day.'
+const VIDEO_PUNCH = 'Not one of those conversations has ever been captured.'
 
 // The bridge — carries the reader from the problem (the video) into the
 // solution (the how-it-works scene that follows).
@@ -167,9 +168,6 @@ export default function Story() {
             <section>
               <Eyebrow>{VIDEO_EYEBROW}</Eyebrow>
               <h1 className="hl-h2">{VIDEO_HEADING}</h1>
-              <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-[color:var(--hl-text)]">
-                {VIDEO_LINE}
-              </p>
               <div className="mt-8">
                 {/* TODO: swap posterSrc for a real still (founders-poster.jpg). */}
                 <VideoPlayer
@@ -177,6 +175,10 @@ export default function Story() {
                   src="https://youtu.be/ul9OjBiW27w"
                 />
               </div>
+              <p className="mt-10 text-2xl font-normal leading-snug tracking-[-0.02em] text-deep-field md:text-[1.75rem] md:leading-[1.3]">
+                {VIDEO_LINE}{' '}
+                <span className="hl-mark font-semibold">{VIDEO_PUNCH}</span>
+              </p>
             </section>
           </ScrollAnimator>
         </div>
