@@ -9,11 +9,8 @@ import { ACCESS_KEY, type InvestorFormData } from '@/lib/qualify'
 import ScrollAnimator from '@/components/ScrollAnimator'
 import VideoPlayer from '@/components/investors/story/VideoPlayer'
 import HowItWorks from '@/components/investors/story/HowItWorks'
-import MoatFlywheel from '@/components/investors/story/MoatFlywheel'
 import TeamPhoto from '@/components/investors/story/TeamPhoto'
 import Ecosystem from '@/components/investors/story/Ecosystem'
-import MoatStats from '@/components/investors/story/MoatStats'
-import Autonomy from '@/components/investors/story/Autonomy'
 import DecisionData from '@/components/investors/story/DecisionData'
 import Traction from '@/components/investors/story/Traction'
 import MoatTeaser from '@/components/investors/story/MoatTeaser'
@@ -60,8 +57,6 @@ const TRACTION_STATS = [
   },
 ]
 
-const MOAT_EYEBROW = 'Why this compounds'
-const MOAT_LEAD = 'Every call makes it smarter. Every day makes it harder to leave.'
 
 const WHYNOW_EYEBROW = 'Why now'
 const WHYNOW_QUOTE =
@@ -223,38 +218,14 @@ export default function Story() {
         </ScrollAnimator>
       </div>
 
-      <div className="mx-auto w-full max-w-[720px] px-6">
-        <div className="space-y-20 pb-20 pt-20 md:space-y-28 md:pb-28 md:pt-28">
-          {/* 3c · Our moat is data */}
-          <ScrollAnimator>
-            <MoatStats />
-          </ScrollAnimator>
-
-          {/* 4 · Why this compounds — the moat, as a self-feeding flywheel */}
-          <ScrollAnimator>
-            <section>
-              <Eyebrow>{MOAT_EYEBROW}</Eyebrow>
-              <h2 className="hl-h3">{MOAT_LEAD}</h2>
-
-              <MoatFlywheel />
-            </section>
-          </ScrollAnimator>
-        </div>
-      </div>
-
-      {/* 4a · NEW moat teaser, for comparison. Combines MoatStats, MoatFlywheel and
-          Autonomy into one section. The three originals above and below are
-          untouched; delete whichever loses. */}
-      <div className="mx-auto w-full max-w-[1180px] px-6 pb-20 md:pb-28">
+      {/* 4 · Our moat is project memory — the self-feeding flywheel */}
+      <div className="mx-auto w-full max-w-[720px] px-6 pt-20 md:pt-28">
         <ScrollAnimator>
           <MoatTeaser />
         </ScrollAnimator>
       </div>
 
-      {/* 4b · The vision — full-bleed Deep Field band */}
-      <Autonomy />
-
-      {/* 4c · Traction — wider than the reading column */}
+      {/* 5 · Traction — wider than the reading column */}
       <div className="mx-auto w-full max-w-[1040px] px-6 pt-20 md:pt-28">
         <ScrollAnimator>
           <Traction />
