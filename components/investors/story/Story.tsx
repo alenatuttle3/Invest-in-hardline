@@ -59,12 +59,12 @@ const TRACTION_STATS = [
 
 const WHYNOW_EYEBROW = 'Why now'
 const WHYNOW_PARAS = [
-  'Construction has always been a voice-first industry. Hands are full, gloves are on, and the work has never stopped for a keyboard.',
-  'While incumbents have spent decades digitizing paperwork, Hardline is going after the most valuable and overlooked dataset in construction. The conversations where work actually happens.',
+  'Construction has always been a voice-first industry. Hands are full, gloves are on, and the work never stops for a keyboard.',
+  'For decades, construction software has asked the field to change how it works. Hardline uses AI to adapt to the way the field already operates.',
 ]
 const WHYNOW_PAYOFF = [
-  'The field has always managed projects through conversation.',
-  "We're making it official.",
+  "We're building an autonomous operating system for construction.",
+  'And it starts with a conversation.',
 ]
 
 const TEAM_EYEBROW = 'Why us'
@@ -282,7 +282,8 @@ export default function Story() {
                 </p>
               ))}
               <p className="mx-auto mt-8 max-w-xl text-xl font-semibold leading-snug text-[color:var(--hl-text)] md:text-[1.75rem] md:leading-[1.3]">
-                {WHYNOW_PAYOFF[0]} <span className="text-mint-400">{WHYNOW_PAYOFF[1]}</span>
+                {WHYNOW_PAYOFF[0]}
+                <span className="mt-3 block text-mint-400">{WHYNOW_PAYOFF[1]}</span>
               </p>
 
               <p className="mx-auto mt-8 max-w-md text-base leading-relaxed text-[color:var(--hl-text-muted)]">
