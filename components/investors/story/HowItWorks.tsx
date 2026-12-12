@@ -683,7 +683,7 @@ export default function HowItWorks() {
 
         {/* Stage-1 phone (live Hardline call). The GIF has a transparent
             background, so it's shown uncropped; fades out as the map forms. */}
-        <div className="hiw-phone" aria-hidden="true" />
+        <video className="hiw-phone" src="/investors/hardline-call.mp4" autoPlay loop muted playsInline preload="auto" aria-hidden="true" />
 
         {/* Real, selectable node labels positioned over the canvas */}
         <div className="hiw-labels">
@@ -727,7 +727,7 @@ const CSS = `
 .hl-howitworks { position: relative; height: 360vh; background: #f5f4f1; color: #1f3f33; font-family: var(--hl-font), sans-serif; border-top: 1px solid rgba(31,63,51,0.16); border-bottom: 1px solid rgba(31,63,51,0.16); }
 .hl-howitworks .hiw-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .hl-howitworks .hiw-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.hl-howitworks .hiw-phone { position: absolute; left: 70%; top: 50%; transform: translate(-50%, -50%); height: min(78vh, 760px); aspect-ratio: 1080 / 1920; background-image: url("/investors/hardline-call.gif"); background-repeat: no-repeat; background-position: center; background-size: contain; z-index: 2; pointer-events: none; opacity: 1; }
+.hl-howitworks .hiw-phone { position: absolute; left: 70%; top: 50%; transform: translate(-50%, -50%); height: min(78vh, 760px); aspect-ratio: 1080 / 1920; object-fit: contain; z-index: 2; pointer-events: none; opacity: 1; }
 @media (max-width: 760px) { .hl-howitworks .hiw-phone { left: 50%; height: min(62vh, 560px); } }
 .hl-howitworks .hiw-labels { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .hl-howitworks .hiw-nodelabel { position: absolute; top: 0; left: 0; white-space: nowrap; font-size: 15px; font-weight: 500; line-height: 16px; color: #1f3f33; opacity: 0; pointer-events: auto; will-change: transform, opacity; }

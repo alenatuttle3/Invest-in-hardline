@@ -185,16 +185,17 @@ export default function Ecosystem() {
             <LayerLabel>Field data input layer</LayerLabel>
           </div>
           <div className="grid flex-1 items-stretch gap-3 md:grid-cols-[1.2fr_auto_1fr]">
-            <div
-              className="eco-item flex flex-col rounded-[4px] bg-mint p-6"
-              style={on ? shown : hidden}
-            >
-              <p className="text-[15px] font-semibold uppercase tracking-[0.1em] text-deep-field">Hardline</p>
-              <p className="mt-2 text-[21px] font-semibold leading-snug text-deep-field">Real-time decision context</p>
-              <p className="mt-1 text-[17px] leading-snug text-deep-field">Why it was built.</p>
-              <p className="mt-auto border-t border-deep-field/20 pt-3 text-[15px] leading-snug text-deep-field md:mt-5">
-                {MCP_LINE}
-              </p>
+            <div className="eco-item hl-hatch flex" style={on ? shown : hidden}>
+              <div className="flex flex-1 flex-col rounded-[4px] border-l-4 border-mint bg-deep-field p-6 shadow-[0_10px_30px_-12px_rgba(11,31,23,0.45)]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/hardline-logo.png" alt="Hardline" width={2867} height={439} className="h-[22px] w-auto self-start" />
+                <p className="mt-5 text-[21px] font-semibold leading-snug text-white">Real-time decision context</p>
+                <p className="mt-1 text-[17px] leading-snug text-mint">Why it was built.</p>
+                <p className="mt-5 flex gap-2 border-t border-white/15 pt-3 text-[15px] leading-snug text-white/80">
+                  <span className="mt-[7px] h-[6px] w-[6px] shrink-0 rounded-full bg-mint" aria-hidden="true" />
+                  <span>{MCP_LINE}</span>
+                </p>
+              </div>
             </div>
             <p className="flex items-center justify-center text-[32px] font-semibold leading-none text-clay" aria-hidden="true">
               +
