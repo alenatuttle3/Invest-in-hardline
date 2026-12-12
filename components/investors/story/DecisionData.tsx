@@ -22,12 +22,6 @@ const TOPICS: [string, number][] = [
 ]
 const MAX = 50
 
-const WHY = [
-  { value: '59%', title: 'Real-time field visibility', body: 'of calls carry decision context' },
-  { value: '$150K', title: 'Fewer costly misses', body: 'in rework from one undocumented call' },
-  { value: '2 hrs', title: 'Documentation that does itself', body: 'of daily paperwork taken off the field' },
-]
-
 export default function DecisionData() {
   const ref = useRef<HTMLDivElement>(null)
   const [on, setOn] = useState(false)
@@ -85,15 +79,6 @@ export default function DecisionData() {
           </ul>
         </div>
 
-        <div className="mt-16 grid gap-px overflow-hidden rounded-[4px] border border-[color:var(--rule-dark)] bg-[color:var(--rule-dark)] sm:grid-cols-3">
-          {WHY.map(w => (
-            <div key={w.title} className="bg-deep-field p-7">
-              <p className="text-[15px] font-semibold uppercase tracking-[0.1em] text-mint-400">{w.title}</p>
-              <p className="hl-mono mt-4 text-[44px] leading-none text-paper">{w.value}</p>
-              <p className="mt-2 text-[17px] leading-snug text-[color:var(--paper-70)]">{w.body}</p>
-            </div>
-          ))}
-        </div>
       </div>
     </section>
   )
